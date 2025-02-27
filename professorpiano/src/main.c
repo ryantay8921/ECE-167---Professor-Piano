@@ -5,14 +5,15 @@
 #include <math.h>
 #include <stdio.h>
 #include <BNO055.h>
+#include <stdbool.h>
 
-#define SAMPLE_RATE     46800  // I2S sample rate (Hz)
-#define SINE_FREQUENCY  260   // Desired sine wave frequency (Hz)
-#define WAVE_SIZE       1024  // Number of samples in lookup table
-#define WAVE_AMPLITUDE  32767  // Peak amplitude for 16-bit audio
+#define SAMPLE_RATE 46800    // I2S sample rate (Hz)
+#define SINE_FREQUENCY 260   // Desired sine wave frequency (Hz)
+#define WAVE_SIZE 1024       // Number of samples in lookup table
+#define WAVE_AMPLITUDE 32767 // Peak amplitude for 16-bit audio
 
+#define OCTAVE_TEST
 // #define I2S_test
-
 
 // int SINE_FREQUENCY = SINE_FREQUENCY_RAW*0.649; // Compute frequency
 
@@ -28,76 +29,137 @@ int16_t stereo_buffer[2 * WAVE_SIZE]; // Stereo buffer (L/R interleaved)
  * @param freq       Frequency of the sine wave in Hz
  * @param sampleRate The sample rate in Hz (e.g., 48000)
  */
-void generate_sine_wave(int16_t *wave, uint16_t size, int16_t amplitude, double  freq, double  sampleRate)
+// void generate_sine_wave(int16_t *wave, uint16_t size, int16_t amplitude, double freq, double sampleRate)
+// {
+//     double phaseInc = 2.0 * M_PI * freq / sampleRate; // Phase increment per sample
+//     double phase = 0.0;
+
+//     for (uint16_t i = 0; i < size; i++)
+//     {
+//         wave[i] = (int16_t)(amplitude * sin(phase));
+//         phase += phaseInc;
+//     }
+// }
+#define OCTAVE_THRESHOLD_ANGLE 12  // Change this to adjust sensitivity
+#define OCTAVE_THRESHOLD_ACCEL .4 // Adjust based on real-world testing
+#define DRIFT_CORRECTIONZ 0.00001  // Small drift correction
+#define DRIFT_CORRECTIONX 0.0001  // Small drift correction
+#define DRIFT_CORRECTIONY 0.00001 // Small drift correction
+
+#define SAMPLE_SIZE 10            // Reduced sample size for faster response
+#define DT 0.00001                // Time step in seconds
+
+// Arrays to store previous readings
+float gyroX_samples[SAMPLE_SIZE] = {0};
+float gyroY_samples[SAMPLE_SIZE] = {0};
+float gyroZ_samples[SAMPLE_SIZE] = {0};
+
+float prevX = 0, prevY = 0, prevZ = 0; // Store previous gyro readings
+float angleX = 0, angleY = 0, angleZ = 0;
+int index = 0;
+
+float trapezoidal_average(float *samples, float new_value)
 {
-    double phaseInc = 2.0 * M_PI * freq / sampleRate; // Phase increment per sample
-    double phase = 0.0;
+    // Store the new value
+    samples[index] = new_value;
 
-    for (uint16_t i = 0; i < size; i++) {
-        wave[i] = (int16_t)(amplitude * sin(phase));
-        phase += phaseInc;
-    }
+    // Compute average of previous and new value
+    float avg = (samples[(index - 1 + SAMPLE_SIZE) % SAMPLE_SIZE] + new_value) * 0.5;
+
+    // Move to next index
+    index = (index + 1) % SAMPLE_SIZE;
+
+    return avg;
 }
-#define OCTAVE_THRESHOLD_ANGLE 20  // Change this to adjust sensitivity
-#define OCTAVE_THRESHOLD_ACCEL 0.5 // Adjust based on real-world testing
-#define DRIFT_CORRECTIONZ 0.00001 // Small drift correction
 
+int currentOctave = 4; // Start in middle octave
 
-int currentOctave = 4;  // Start in middle octave
+#define OCTAVE_CHANGE_COOLDOWN 500 // Cooldown in milliseconds
+#define OCTAVE_HYSTERESIS 5        // Prevents small oscillations from triggering changes
 
-// Function to determine octave change
+int lastOctaveChangeTime = 0; // Store last change timestamp
+
 void updateOctave(float angleZ, float accelX)
 {
-    bool moveRight = (angleZ > OCTAVE_THRESHOLD_ANGLE) || (accelX > OCTAVE_THRESHOLD_ACCEL);
-    bool moveLeft = (angleZ < -OCTAVE_THRESHOLD_ANGLE) || (accelX < -OCTAVE_THRESHOLD_ACCEL);
+    uint32_t currentTime = HAL_GetTick();
 
-    // Ensure octave changes only when movement is strong enough
-    if (moveRight && !moveLeft)
+    // Hysteresis: Only update if change is large enough
+    bool moveRight = (angleZ > OCTAVE_THRESHOLD_ANGLE + OCTAVE_HYSTERESIS) || (accelX > OCTAVE_THRESHOLD_ACCEL + 0.1);
+    bool moveLeft = (angleZ < -OCTAVE_THRESHOLD_ANGLE - OCTAVE_HYSTERESIS) || (accelX < -OCTAVE_THRESHOLD_ACCEL - 0.1);
+
+    // Check cooldown timer
+    if (currentTime - lastOctaveChangeTime > OCTAVE_CHANGE_COOLDOWN)
     {
-        currentOctave++;
-        printf("Octave Up! Current Octave: %d\n", currentOctave);
-    }
-    else if (moveLeft && !moveRight)
-    {
-        currentOctave--;
-        printf("Octave Down! Current Octave: %d\n", currentOctave);
+        if (moveRight && !moveLeft)
+        {
+            if (currentOctave < 7)  // Prevent going above 7
+            {
+                currentOctave++;
+                printf("Octave Up! Current Octave: %d\n", currentOctave);
+                lastOctaveChangeTime = currentTime; // Reset cooldown
+            }
+            else
+            {
+                printf("Already at highest octave (7)\n");
+            }
+        }
+        else if (moveLeft && !moveRight)
+        {
+            if (currentOctave > 1)  // Prevent going below 1
+            {
+                currentOctave--;
+                printf("Octave Down! Current Octave: %d\n", currentOctave);
+                lastOctaveChangeTime = currentTime; // Reset cooldown
+            }
+            else
+            {
+                printf("Already at lowest octave (1)\n");
+            }
+        }
     }
 }
+
+
+int main(void){
+    BOARD_Init();
+    BNO055_Init();
 #ifdef I2S_test
-int main(void)
-{
+
     generate_sine_wave(sine_wave, WAVE_SIZE, WAVE_AMPLITUDE, SINE_FREQUENCY, SAMPLE_RATE);
     BOARD_Init();
     I2S_Init();
 
-    for (int i = 0; i < WAVE_SIZE; i++) {
-        stereo_buffer[2*i + 0] = sine_wave[i]; // Left
-        stereo_buffer[2*i + 1] = sine_wave[i]; // Right
+    for (int i = 0; i < WAVE_SIZE; i++)
+    {
+        stereo_buffer[2 * i + 0] = sine_wave[i]; // Left
+        stereo_buffer[2 * i + 1] = sine_wave[i]; // Right
     }
 
-    if (hi2s1.State == HAL_I2S_STATE_READY) {
+    if (hi2s1.State == HAL_I2S_STATE_READY)
+    {
         printf("I2S initialized successfully.\n");
-    } else {
+    }
+    else
+    {
         printf("I2S initialization failed.\n");
     }
 
-    if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)stereo_buffer, 2 * WAVE_SIZE) != HAL_OK) {
+    if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)stereo_buffer, 2 * WAVE_SIZE) != HAL_OK)
+    {
         printf("DMA transmit error, ErrorCode: %lu\n", hi2s1.ErrorCode);
         Error_Handler_2();
     }
 
-    
     while (1)
     {
         printf("Streaming %d Hz sine wave at %ld Hz sample rate...\n",
-            SINE_FREQUENCY, HAL_RCC_GetSysClockFreq());
+               SINE_FREQUENCY, HAL_RCC_GetSysClockFreq());
         HAL_Delay(1000);
     }
-}
 #endif
 
-    #ifdef OCTAVE_TEST
-    while (TRUE)
+#ifdef OCTAVE_TEST
+while (TRUE)
 {
     // Read gyroscope values
     float rawX = (BNO055_ReadGyroX() - 18.19) / 2.98;
@@ -112,8 +174,9 @@ int main(void)
     float Scaled_X = (float)BNO055_ReadAccelX() / 900.0;
 
     // Call the function to check for octave changes
-    updateOctave(300*angleZ, Scaled_X);
+    updateOctave(300 * angleZ, Scaled_X);
 
-    HAL_Delay(100);  // Adjust delay to prevent excessive octave changes
-    #endif // OCTAVE_TEST
+    HAL_Delay(100); // Adjust delay to prevent excessive octave changes
+}
+#endif // OCTAVE_TEST
 }
