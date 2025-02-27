@@ -32,6 +32,7 @@ void HAL_I2S_MspInit(I2S_HandleTypeDef* hi2s) {
 
     if (hi2s->Instance == SPI2) {
         // Enable GPIO clocks
+        __HAL_RCC_SPI2_CLK_ENABLE();
         __HAL_RCC_GPIOB_CLK_ENABLE();
         __HAL_RCC_GPIOC_CLK_ENABLE();  // For MCLK (optional)
         __HAL_RCC_DMA1_CLK_ENABLE();    // Enable DMA clock
@@ -51,6 +52,27 @@ void HAL_I2S_MspInit(I2S_HandleTypeDef* hi2s) {
         GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
         GPIO_InitStruct.Alternate = GPIO_AF5_SPI2;
         HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
+
+        /**I2S2 GPIO Configuration    
+        PC3     ------> I2S2_SD
+        PB12     ------> I2S2_WS
+        PB13     ------> I2S2_CK
+        PC6     ------> I2S2_MCK 
+        */
+        // GPIO_InitStruct.Pin = GPIO_PIN_3|GPIO_PIN_6;
+        // GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+        // GPIO_InitStruct.Pull = GPIO_NOPULL;
+        // GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+        // GPIO_InitStruct.Alternate = GPIO_AF5_SPI2;
+        // HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
+        // GPIO_InitStruct.Pin = GPIO_PIN_12|GPIO_PIN_13;
+        // GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+        // GPIO_InitStruct.Pull = GPIO_NOPULL;
+        // GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+        // GPIO_InitStruct.Alternate = GPIO_AF5_SPI2;
+        // HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
         // Configure DMA for SPI2_TX
         hdma_spi2_tx.Instance = DMA1_Stream4;  // Adjust stream as necessary
