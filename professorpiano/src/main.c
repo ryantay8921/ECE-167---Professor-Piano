@@ -11,6 +11,8 @@
 #define WAVE_SIZE       1024  // Number of samples in lookup table
 #define WAVE_AMPLITUDE  32767  // Peak amplitude for 16-bit audio
 
+// #define I2S_test
+
 
 // int SINE_FREQUENCY = SINE_FREQUENCY_RAW*0.649; // Compute frequency
 
@@ -61,22 +63,18 @@ void updateOctave(float angleZ, float accelX)
         printf("Octave Down! Current Octave: %d\n", currentOctave);
     }
 }
-
+#ifdef I2S_test
 int main(void)
 {
     generate_sine_wave(sine_wave, WAVE_SIZE, WAVE_AMPLITUDE, SINE_FREQUENCY, SAMPLE_RATE);
     BOARD_Init();
     I2S_Init();
-<<<<<<< HEAD
 
     for (int i = 0; i < WAVE_SIZE; i++) {
         stereo_buffer[2*i + 0] = sine_wave[i]; // Left
         stereo_buffer[2*i + 1] = sine_wave[i]; // Right
     }
 
-=======
-    BNO055_Init();
->>>>>>> 1da499b3c4681af590ffa61de0b8a04333b59478
     if (hi2s1.State == HAL_I2S_STATE_READY) {
         printf("I2S initialized successfully.\n");
     } else {
@@ -95,37 +93,9 @@ int main(void)
             SINE_FREQUENCY, HAL_RCC_GetSysClockFreq());
         HAL_Delay(1000);
     }
-<<<<<<< HEAD
+}
+#endif
 
-    // #define PI 3.14159265358979323846
-    // #define TAU (2.0 * PI)
-    
-    // void loop() {
-    //     HAL_StatusTypeDef res;
-    //     int16_t signal[46876];
-    //     int nsamples = sizeof(signal) / sizeof(signal[0]);
-    
-    //     int i = 0;
-    //     while(i < nsamples) {
-    //         double t = ((double)i/2.0)/((double)nsamples);
-    //         signal[i] = 32767*sin(100.0 * TAU * t); // left
-    //         signal[i+1] = signal[i]; // right
-    //         i += 2;
-    //     }
-    
-    //     while(1) {
-    //         res = HAL_I2S_Transmit(&hi2s1, (uint16_t*)signal, nsamples, HAL_MAX_DELAY);
-    //         if(res != HAL_OK) {
-    //             printf("I2S - ERROR, res = %d!\r\n", res);
-    //             break;
-    //         }
-    //     }
-    // }
-
-    // while(1){
-    //     loop();
-    // }
-=======
     #ifdef OCTAVE_TEST
     while (TRUE)
 {
@@ -146,6 +116,4 @@ int main(void)
 
     HAL_Delay(100);  // Adjust delay to prevent excessive octave changes
     #endif // OCTAVE_TEST
->>>>>>> 1da499b3c4681af590ffa61de0b8a04333b59478
-}
 }
