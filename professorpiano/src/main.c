@@ -7,15 +7,14 @@
 #include <BNO055.h>
 #include <stdbool.h>
 
-#define SAMPLE_RATE 46800    // I2S sample rate (Hz)
-#define SINE_FREQUENCY 260   // Desired sine wave frequency (Hz)
-#define WAVE_SIZE 1024       // Number of samples in lookup table
+#define SAMPLE_RATE         48100    // I2S sample rate in Hz
+#define DESIRED_FREQUENCY   110      // Target sine wave frequency in Hz
+#define WAVE_SIZE          ((uint16_t)(SAMPLE_RATE / DESIRED_FREQUENCY + 0.5))
 #define WAVE_AMPLITUDE 32767 // Peak amplitude for 16-bit audio
 
-#define OCTAVE_TEST
-// #define I2S_test
+// #define OCTAVE_TEST
+#define I2S_test
 
-// int SINE_FREQUENCY = SINE_FREQUENCY_RAW*0.649; // Compute frequency
 
 // Global sine wave lookup table
 int16_t sine_wave[WAVE_SIZE];
@@ -29,17 +28,15 @@ int16_t stereo_buffer[2 * WAVE_SIZE]; // Stereo buffer (L/R interleaved)
  * @param freq       Frequency of the sine wave in Hz
  * @param sampleRate The sample rate in Hz (e.g., 48000)
  */
-// void generate_sine_wave(int16_t *wave, uint16_t size, int16_t amplitude, double freq, double sampleRate)
-// {
-//     double phaseInc = 2.0 * M_PI * freq / sampleRate; // Phase increment per sample
-//     double phase = 0.0;
+void generate_sine_wave(int16_t *wave, uint16_t size, int16_t amplitude)
+{
+    for (uint16_t i = 0; i < size; i++)
+    {
+        double phase = (2.0 * M_PI * i) / size; // Phase from 0 to 2π
+        wave[i] = (int16_t)(amplitude * sin(phase));
+    }
+}
 
-//     for (uint16_t i = 0; i < size; i++)
-//     {
-//         wave[i] = (int16_t)(amplitude * sin(phase));
-//         phase += phaseInc;
-//     }
-// }
 #define OCTAVE_THRESHOLD_ANGLE 12  // Change this to adjust sensitivity
 #define OCTAVE_THRESHOLD_ACCEL .4 // Adjust based on real-world testing
 #define DRIFT_CORRECTIONZ 0.00001  // Small drift correction
@@ -122,12 +119,12 @@ void updateOctave(float angleZ, float accelX)
 
 int main(void){
     BOARD_Init();
-    BNO055_Init();
 #ifdef I2S_test
 
-    generate_sine_wave(sine_wave, WAVE_SIZE, WAVE_AMPLITUDE, SINE_FREQUENCY, SAMPLE_RATE);
-    BOARD_Init();
+    BNO055_Init();
+    generate_sine_wave(sine_wave, WAVE_SIZE, WAVE_AMPLITUDE);
     I2S_Init();
+    // uint16_t constantValue = 0x0FFF;  // Example constant value
 
     for (int i = 0; i < WAVE_SIZE; i++)
     {
@@ -143,8 +140,9 @@ int main(void){
     {
         printf("I2S initialization failed.\n");
     }
-
-    if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)stereo_buffer, 2 * WAVE_SIZE) != HAL_OK)
+    // if (HAL_I2S_Transmit_DMA(&hi2s1, &constantValue, 1) != HAL_OK)
+    if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)sine_wave, 1 * WAVE_SIZE) != HAL_OK)
+    // if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)stereo_buffer, 2 * WAVE_SIZE) != HAL_OK)
     {
         printf("DMA transmit error, ErrorCode: %lu\n", hi2s1.ErrorCode);
         Error_Handler_2();
@@ -153,7 +151,7 @@ int main(void){
     while (1)
     {
         printf("Streaming %d Hz sine wave at %ld Hz sample rate...\n",
-               SINE_FREQUENCY, HAL_RCC_GetSysClockFreq());
+            DESIRED_FREQUENCY, HAL_RCC_GetSysClockFreq());
         HAL_Delay(1000);
     }
 #endif
