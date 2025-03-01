@@ -1,5 +1,17 @@
-#ifndef I2S_CONFIG_H
-#define I2S_CONFIG_H
+/**
+ * @file    sine_wave.h
+ * 
+ * 
+ * 
+ *
+ * @author  Ryan Taylor
+ *
+ * @date    28 Feb 2025
+ * 
+ **/
+
+#ifndef I2S
+#define I2S
 
 #include "stm32f4xx_hal.h"
 
@@ -16,4 +28,4 @@ void HAL_I2S_MspInit(I2S_HandleTypeDef *hi2s);
  */
 void Error_Handler_2(void);
 
-#endif // I2S_CONFIG_H
+#endif // I2S

@@ -2,7 +2,6 @@
 
 I2S_HandleTypeDef hi2s1;  // I2S handle
 
-void Error_Handler_2(void);
 
 // I2S Initialization
 void I2S_Init(void) {
