@@ -87,7 +87,7 @@
      RCC_OscInitStruct.PLL.PLLSource       = RCC_PLLSOURCE_HSE;
      // For 8MHz -> 48MHz
      RCC_OscInitStruct.PLL.PLLM            = 8;
-     RCC_OscInitStruct.PLL.PLLN            = 197;
+     RCC_OscInitStruct.PLL.PLLN            = 192;
      RCC_OscInitStruct.PLL.PLLP            = RCC_PLLP_DIV4; // = /4
      RCC_OscInitStruct.PLL.PLLQ            = 4;             // If needed for USB=48MHz
  
@@ -113,7 +113,7 @@
      // 3) If needed, configure I2S or other peripheral clocks
      PeriphClkInitStruct.PeriphClockSelection = RCC_PERIPHCLK_I2S;
      PeriphClkInitStruct.PLLI2S.PLLI2SM       = 8;
-     PeriphClkInitStruct.PLLI2S.PLLI2SN       = 197;
+     PeriphClkInitStruct.PLLI2S.PLLI2SN       = 192;  //197 for 48.1mhz, 181 for 44.1 Mhz
      PeriphClkInitStruct.PLLI2S.PLLI2SR       = 4;
      if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInitStruct) != HAL_OK) {
          Error_Handler();

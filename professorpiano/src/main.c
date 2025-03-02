@@ -5,20 +5,58 @@
 #include <stdio.h>
 #include <BNO055.h>
 #include <stdbool.h>
+#include <wav_packet_reader.h>
+#include "../../beep_stereo/beep_stereo_array.h"
 
 // #define DESIRED_FREQUENCY   293.7      // B3
-#define DESIRED_FREQUENCY   261.6      // C4
+// #define DESIRED_FREQUENCY   261.6      // C4
 // #define DESIRED_FREQUENCY   246.9      // D4
+#define DESIRED_FREQUENCY   440     // C4
 
-#define SAMPLE_RATE         48100    // I2S sample rate in Hz
-#define WAVE_SIZE          ((uint16_t)(SAMPLE_RATE / DESIRED_FREQUENCY + 0.5))
-#define WAVE_AMPLITUDE 32767 // Peak amplitude for 16-bit audio
+
 
 // #define OCTAVE_TEST
 #define I2S_test
 
-int16_t sine_buffer[WAVE_SIZE];
-int16_t stereo_buffer[2 * WAVE_SIZE]; // Stereo buffer (L/R interleaved)
+
+
+void Play_Music(void){
+    // int16_t desired_freq = DESIRED_FREQUENCY;
+    // int32_t sample_rate = 480000;
+    // int16_t wave_amplitude = 32767;
+    // uint16_t wave_size = ((sample_rate / desired_freq + 0.5));
+    // int16_t sine_buffer[wave_size];
+    // int16_t stereo_buffer[2 * wave_size]; // Stereo buffer (L/R interleaved)
+    // // Generate sine wave
+    // generate_sine_wave(sine_buffer, WAVE_SIZE, wave_amplitude);
+    I2S_Init();
+    WavInfo wavInfo;
+    int err = parseWav(beep_stereo_wav, beep_stereo_wav_len, &wavInfo);
+    if (err != 0){
+        printf("WAV parse error: %d\n", err);
+        Error_Handler_2();
+    }
+    printf("WAV Successfully Parsed: %d Hz, %d bits, %d channels, dataSize = %lu bytes\n",
+           (int)wavInfo.sampleRate,
+           (int)wavInfo.bitsPerSample,
+           (int)wavInfo.numChannels,
+           wavInfo.dataSize);
+
+    // Fill the stereo buffer
+    // for (int i = 0; i < WAVE_SIZE; i++)
+    // {
+    //     stereo_buffer[2 * i + 0] = sine_buffer[i]; // Left
+    //     stereo_buffer[2 * i + 1] = sine_buffer[i]; // Right
+    // }
+    if (hi2s1.State == HAL_I2S_STATE_READY){printf("I2S initialized successfully.\n");}
+    else{printf("I2S initialization failed.\n");}
+    // if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)sine_buffer, 1 * WAVE_SIZE) != HAL_OK)
+    // if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)stereo_buffer, 2 * WAVE_SIZE) != HAL_OK)
+    if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t*)wavInfo.dataPtr, wavInfo.dataSize / 2) != HAL_OK){
+        printf("DMA transmit error, ErrorCode: %lu\n", hi2s1.ErrorCode);
+        Error_Handler_2();
+    }
+}
 
 #define OCTAVE_THRESHOLD_ANGLE 12  // Change this to adjust sensitivity
 #define OCTAVE_THRESHOLD_ACCEL .4 // Adjust based on real-world testing
@@ -101,46 +139,17 @@ void updateOctave(float angleZ, float accelX)
 
 int main(void){
     BOARD_Init();
-#ifdef I2S_test
-
-    BNO055_Init();
-
-    // Generate sine wave
-    generate_sine_wave(sine_buffer, WAVE_SIZE, WAVE_AMPLITUDE);
-    I2S_Init();
-
-    // Fill the stereo buffer
-    for (int i = 0; i < WAVE_SIZE; i++)
-    {
-        stereo_buffer[2 * i + 0] = sine_buffer[i]; // Left
-        stereo_buffer[2 * i + 1] = sine_buffer[i]; // Right
-    }
-
-    if (hi2s1.State == HAL_I2S_STATE_READY)
-    {
-        printf("I2S initialized successfully.\n");
-    }
-    else
-    {
-        printf("I2S initialization failed.\n");
-    }
-    // if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)sine_buffer, 1 * WAVE_SIZE) != HAL_OK)
-    if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)stereo_buffer, 2 * WAVE_SIZE) != HAL_OK)
-    {
-        printf("DMA transmit error, ErrorCode: %lu\n", hi2s1.ErrorCode);
-        Error_Handler_2();
-    }
-
+    #ifdef I2S_test
+    Play_Music();
     while (1)
     {
-        printf("Streaming %.1f Hz sine wave at %ld Hz sample rate...\n",
-            DESIRED_FREQUENCY, HAL_RCC_GetSysClockFreq());
-        HAL_Delay(1000);
+        printf("Streaming %dHz sine wave at %ld Hz sample rate...\n", DESIRED_FREQUENCY, HAL_RCC_GetSysClockFreq());
+        HAL_Delay(20000);
     }
-
-#endif
-
-#ifdef OCTAVE_TEST
+    #endif
+    
+    #ifdef OCTAVE_TEST
+    BNO055_Init();
 while (TRUE)
 {
     // Read gyroscope values

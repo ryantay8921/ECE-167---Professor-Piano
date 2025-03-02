@@ -82,6 +82,7 @@ void HAL_I2S_MspInit(I2S_HandleTypeDef* hi2s) {
         hdma_spi2_tx.Init.PeriphDataAlignment = DMA_PDATAALIGN_HALFWORD;
         hdma_spi2_tx.Init.MemDataAlignment = DMA_MDATAALIGN_HALFWORD;
         hdma_spi2_tx.Init.Mode = DMA_CIRCULAR;  // Circular mode for continuous transmission
+        // hdma_spi2_tx.Init.Mode = DMA_NORMAL;  // Normal mode for 1 transmission
         hdma_spi2_tx.Init.Priority = DMA_PRIORITY_HIGH;
         hdma_spi2_tx.Init.FIFOMode = DMA_FIFOMODE_DISABLE;
         

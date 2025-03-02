@@ -2,6 +2,9 @@
     "files.associations": {
         "stm32f4xx.h": "c",
         "stm32f4xx_hal.h": "c",
-        "sine_wave.h": "c"
+        "sine_wave.h": "c",
+        "wav_packet_reader.h": "c",
+        "beep_stereo_array.h": "c",
+        "*.wav": "c"
     }
 }
