@@ -10,29 +10,33 @@
 #include <wav_packet_reader.h>
 #include "../../beep_stereo/beep_stereo_array.h"
 
+// PINOUTS ******************************************************************************
+#define PIEZO_R_INDEX_PIN ADC_1 // Pin 37 - Piezo Sensor (ADC_1)
+// DEFINE VARIABLES *********************************************************************
 // #define DESIRED_FREQUENCY   293.7      // B3
 // #define DESIRED_FREQUENCY   261.6      // C4
 // #define DESIRED_FREQUENCY   246.9      // D4
-#define DESIRED_FREQUENCY   440     // C4
-
-
-
+#define DESIRED_FREQUENCY 440 // C4
+// DEFINE TESTS *************************************************************************
 // #define OCTAVE_TEST
 #define I2S_test
 // #define I2S
 #define I2C
+#define PIEZO_TEST
+// **************************************************************************************
 
 #ifdef I2C
 // Define sample rate and amplitude for the sine wave.
 // For a 12-bit DAC (0-4095), you might want to use an amplitude of 2047 (for a ± swing)
 // and then offset the sine wave by 2047 so that the values range from 0 to 4094.
-const int32_t sample_rate = 480000;       // In Hz
-const int16_t wave_amplitude = 2047;        // Peak amplitude (half the DAC range)
-const int16_t wave_offset = 2047;           // Offset to center sine wave in [0,4094]
+const int32_t sample_rate = 480000;  // In Hz
+const int16_t wave_amplitude = 2047; // Peak amplitude (half the DAC range)
+const int16_t wave_offset = 2047;    // Offset to center sine wave in [0,4094]
 #endif
 
-void Play_Music(void){
-    #ifdef I2C
+void Play_Music(void)
+{
+#ifdef I2C
     // int16_t desired_freq = DESIRED_FREQUENCY;
     // int32_t sample_rate = 480000;
     // int16_t wave_amplitude = 32767;
@@ -42,13 +46,14 @@ void Play_Music(void){
     // // Generate sine wave
     // generate_sine_wave(sine_buffer, WAVE_SIZE, wave_amplitude);
 
-    #endif
+#endif
 
-    #ifdef I2S
+#ifdef I2S
     I2S_Init();
     WavInfo wavInfo;
     int err = parseWav(beep_stereo_wav, beep_stereo_wav_len, &wavInfo);
-    if (err != 0){
+    if (err != 0)
+    {
         printf("WAV parse error: %d\n", err);
         Error_Handler_2();
     }
@@ -64,25 +69,32 @@ void Play_Music(void){
     //     stereo_buffer[2 * i + 0] = sine_buffer[i]; // Left
     //     stereo_buffer[2 * i + 1] = sine_buffer[i]; // Right
     // }
-    if (hi2s1.State == HAL_I2S_STATE_READY){printf("I2S initialized successfully.\n");}
-    else{printf("I2S initialization failed.\n");}
+    if (hi2s1.State == HAL_I2S_STATE_READY)
+    {
+        printf("I2S initialized successfully.\n");
+    }
+    else
+    {
+        printf("I2S initialization failed.\n");
+    }
     // if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)sine_buffer, 1 * WAVE_SIZE) != HAL_OK)
     // if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)stereo_buffer, 2 * WAVE_SIZE) != HAL_OK)
-    if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t*)wavInfo.dataPtr, wavInfo.dataSize / 2) != HAL_OK){
+    if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)wavInfo.dataPtr, wavInfo.dataSize / 2) != HAL_OK)
+    {
         printf("DMA transmit error, ErrorCode: %lu\n", hi2s1.ErrorCode);
         Error_Handler_2();
     }
-    #endif
+#endif
 }
 
-#define OCTAVE_THRESHOLD_ANGLE 12  // Change this to adjust sensitivity
+#define OCTAVE_THRESHOLD_ANGLE 12 // Change this to adjust sensitivity
 #define OCTAVE_THRESHOLD_ACCEL .4 // Adjust based on real-world testing
-#define DRIFT_CORRECTIONZ 0.00001  // Small drift correction
+#define DRIFT_CORRECTIONZ 0.00001 // Small drift correction
 #define DRIFT_CORRECTIONX 0.0001  // Small drift correction
 #define DRIFT_CORRECTIONY 0.00001 // Small drift correction
 
-#define SAMPLE_SIZE 10            // Reduced sample size for faster response
-#define DT 0.00001                // Time step in seconds
+#define SAMPLE_SIZE 10 // Reduced sample size for faster response
+#define DT 0.00001     // Time step in seconds
 
 // Arrays to store previous readings
 float gyroX_samples[SAMPLE_SIZE] = {0};
@@ -127,7 +139,7 @@ void updateOctave(float angleZ, float accelX)
     {
         if (moveRight && !moveLeft)
         {
-            if (currentOctave < 7)  // Prevent going above 7
+            if (currentOctave < 7) // Prevent going above 7
             {
                 currentOctave++;
                 printf("Octave Up! Current Octave: %d\n", currentOctave);
@@ -140,7 +152,7 @@ void updateOctave(float angleZ, float accelX)
         }
         else if (moveLeft && !moveRight)
         {
-            if (currentOctave > 1)  // Prevent going below 1
+            if (currentOctave > 1) // Prevent going below 1
             {
                 currentOctave--;
                 printf("Octave Down! Current Octave: %d\n", currentOctave);
@@ -154,56 +166,73 @@ void updateOctave(float angleZ, float accelX)
     }
 }
 
-int main(void){
+int main(void)
+{
     BOARD_Init();
+    ADC_Init();
 
-    #ifdef I2C
+#ifdef I2C
     // Initialize I2C for MCP4725 DAC communication.
-    if (I2C2_Init() != SUCCESS){printf("I2C2 Intialization failed\n");}
+    if (I2C2_Init() != SUCCESS)
+    {
+        printf("I2C2 Intialization failed\n");
+    }
     // I2C2_ScanBus();
     uint16_t wave_size = (uint16_t)(sample_rate / DESIRED_FREQUENCY + 0.5);
     int16_t sine_buffer[wave_size];
     generate_sine_wave(sine_buffer, wave_size, wave_amplitude);
-    while (1){
-        for (uint16_t i = 0; i < wave_size; i++){
+    while (1)
+    {
+        for (uint16_t i = 0; i < wave_size; i++)
+        {
             // The generated sine wave ranges from -wave_amplitude to +wave_amplitude.
             // Shift it to be in the 0-4094 range.
             uint16_t dacValue = (uint16_t)(sine_buffer[i] + wave_offset);
             MCP4725_setVoltage_I2C2(dacValue);
         }
     }
-    #endif
+#endif
 
-
-    #ifdef I2S_test
+#ifdef I2S_test
     Play_Music();
     while (1)
     {
         printf("Streaming %dHz sine wave at %ld Hz sample rate...\n", DESIRED_FREQUENCY, HAL_RCC_GetSysClockFreq());
         HAL_Delay(20000);
     }
-    #endif
-    
-    #ifdef OCTAVE_TEST
+#endif
+
+#ifdef OCTAVE_TEST
     BNO055_Init();
-while (TRUE)
-{
-    // Read gyroscope values
-    float rawX = (BNO055_ReadGyroX() - 18.19) / 2.98;
-    float rawY = (BNO055_ReadGyroY()) / 2.98;
-    float rawZ = (BNO055_ReadGyroZ() - 9.52) / 8.4;
+    while (TRUE)
+    {
+        // Read gyroscope values
+        float rawX = (BNO055_ReadGyroX() - 18.19) / 2.98;
+        float rawY = (BNO055_ReadGyroY()) / 2.98;
+        float rawZ = (BNO055_ReadGyroZ() - 9.52) / 8.4;
 
-    float filteredZ = trapezoidal_average(gyroZ_samples, rawZ) - DRIFT_CORRECTIONZ * (HAL_GetTick());
-    angleZ += ((filteredZ + prevZ) * 0.5 * DT);
-    prevZ = filteredZ;
+        float filteredZ = trapezoidal_average(gyroZ_samples, rawZ) - DRIFT_CORRECTIONZ * (HAL_GetTick());
+        angleZ += ((filteredZ + prevZ) * 0.5 * DT);
+        prevZ = filteredZ;
 
-    // Read accelerometer values
-    float Scaled_X = (float)BNO055_ReadAccelX() / 900.0;
+        // Read accelerometer values
+        float Scaled_X = (float)BNO055_ReadAccelX() / 900.0;
 
-    // Call the function to check for octave changes
-    updateOctave(300 * angleZ, Scaled_X);
+        // Call the function to check for octave changes
+        updateOctave(300 * angleZ, Scaled_X);
 
-    HAL_Delay(100); // Adjust delay to prevent excessive octave changes
-}
+        HAL_Delay(100); // Adjust delay to prevent excessive octave changes
+    }
 #endif // OCTAVE_TEST
+
+#ifdef PIEZO_TEST
+    int i = 0;
+    while (1)
+    {
+        printf(">Piezo:%d:%d \n", i, ADC_Read(PIEZO_R_INDEX_PIN));
+        HAL_Delay(100);
+        i++;
+        
+    }
+#endif // PIEZO_TEST
 }
