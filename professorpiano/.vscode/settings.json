@@ -5,6 +5,8 @@
         "sine_wave.h": "c",
         "wav_packet_reader.h": "c",
         "beep_stereo_array.h": "c",
-        "*.wav": "c"
+        "*.wav": "c",
+        "i2c1.h": "c",
+        "stm32f4xx_hal_i2c.h": "c"
     }
 }

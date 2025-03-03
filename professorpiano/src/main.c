@@ -1,5 +1,7 @@
 #include "stm32f4xx_hal.h"
 #include "I2S.h"
+#include "I2C1.h"
+#include "I2C2.h"
 #include "Board.h"
 #include "sine_wave.h"
 #include <stdio.h>
@@ -17,10 +19,20 @@
 
 // #define OCTAVE_TEST
 #define I2S_test
+// #define I2S
+#define I2C
 
-
+#ifdef I2C
+// Define sample rate and amplitude for the sine wave.
+// For a 12-bit DAC (0-4095), you might want to use an amplitude of 2047 (for a ± swing)
+// and then offset the sine wave by 2047 so that the values range from 0 to 4094.
+const int32_t sample_rate = 480000;       // In Hz
+const int16_t wave_amplitude = 2047;        // Peak amplitude (half the DAC range)
+const int16_t wave_offset = 2047;           // Offset to center sine wave in [0,4094]
+#endif
 
 void Play_Music(void){
+    #ifdef I2C
     // int16_t desired_freq = DESIRED_FREQUENCY;
     // int32_t sample_rate = 480000;
     // int16_t wave_amplitude = 32767;
@@ -29,6 +41,10 @@ void Play_Music(void){
     // int16_t stereo_buffer[2 * wave_size]; // Stereo buffer (L/R interleaved)
     // // Generate sine wave
     // generate_sine_wave(sine_buffer, WAVE_SIZE, wave_amplitude);
+
+    #endif
+
+    #ifdef I2S
     I2S_Init();
     WavInfo wavInfo;
     int err = parseWav(beep_stereo_wav, beep_stereo_wav_len, &wavInfo);
@@ -56,6 +72,7 @@ void Play_Music(void){
         printf("DMA transmit error, ErrorCode: %lu\n", hi2s1.ErrorCode);
         Error_Handler_2();
     }
+    #endif
 }
 
 #define OCTAVE_THRESHOLD_ANGLE 12  // Change this to adjust sensitivity
@@ -139,6 +156,25 @@ void updateOctave(float angleZ, float accelX)
 
 int main(void){
     BOARD_Init();
+
+    #ifdef I2C
+    // Initialize I2C for MCP4725 DAC communication.
+    if (I2C2_Init() != SUCCESS){printf("I2C2 Intialization failed\n");}
+    // I2C2_ScanBus();
+    uint16_t wave_size = (uint16_t)(sample_rate / DESIRED_FREQUENCY + 0.5);
+    int16_t sine_buffer[wave_size];
+    generate_sine_wave(sine_buffer, wave_size, wave_amplitude);
+    while (1){
+        for (uint16_t i = 0; i < wave_size; i++){
+            // The generated sine wave ranges from -wave_amplitude to +wave_amplitude.
+            // Shift it to be in the 0-4094 range.
+            uint16_t dacValue = (uint16_t)(sine_buffer[i] + wave_offset);
+            MCP4725_setVoltage_I2C2(dacValue);
+        }
+    }
+    #endif
+
+
     #ifdef I2S_test
     Play_Music();
     while (1)

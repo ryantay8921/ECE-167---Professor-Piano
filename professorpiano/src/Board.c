@@ -266,12 +266,12 @@
          initStatus = TRUE;
      }
      // For debugging, print the current clock frequencies.
-     printf("Sys=%lu HCLK=%lu PCLK1=%lu PCLK2=%lu\r\n",
-         HAL_RCC_GetSysClockFreq(),
-         HAL_RCC_GetHCLKFreq(),
-         HAL_RCC_GetPCLK1Freq(),
-         HAL_RCC_GetPCLK2Freq()
-     );
+    //  printf("Sys=%lu HCLK=%lu PCLK1=%lu PCLK2=%lu\r\n",
+    //      HAL_RCC_GetSysClockFreq(),
+    //      HAL_RCC_GetHCLKFreq(),
+    //      HAL_RCC_GetPCLK1Freq(),
+    //      HAL_RCC_GetPCLK2Freq()
+    //  );
      return SUCCESS;
  }
  
