@@ -59,6 +59,13 @@
  int I2C_ReadInt(char I2CAddress, char deviceRegisterAddress, char isBigEndian);
  
  
- #endif
- 
- 
+ #define MCP4725_ADDRESS 0x60  // Change if your board uses a different address
+
+ /**
+ * @brief Update the MCP4725 DAC output using fast mode.
+ * @param value 12-bit value (0-4095) representing the desired output voltage.
+ */
+void MCP4725_setVoltage_I2C(uint16_t value);
+void I2C_ScanBus(void);
+
+#endif

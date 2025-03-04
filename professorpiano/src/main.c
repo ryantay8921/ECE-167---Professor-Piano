@@ -1,9 +1,7 @@
 #include "stm32f4xx_hal.h"
 #include "I2S.h"
-#include "I2C1.h"
-#include "I2C2.h"
+#include "I2C.h"
 #include "Board.h"
-#include "sine_wave.h"
 #include <stdio.h>
 #include <BNO055.h>
 #include <stdbool.h>
@@ -18,9 +16,8 @@
 
 
 // #define OCTAVE_TEST
-#define I2S_test
-// #define I2S
-#define I2C
+#define I2S
+// #define I2C
 
 #ifdef I2C
 // Define sample rate and amplitude for the sine wave.
@@ -29,22 +26,10 @@
 const int32_t sample_rate = 480000;       // In Hz
 const int16_t wave_amplitude = 2047;        // Peak amplitude (half the DAC range)
 const int16_t wave_offset = 2047;           // Offset to center sine wave in [0,4094]
+uint16_t wave_size = 0;
 #endif
 
 void Play_Music(void){
-    #ifdef I2C
-    // int16_t desired_freq = DESIRED_FREQUENCY;
-    // int32_t sample_rate = 480000;
-    // int16_t wave_amplitude = 32767;
-    // uint16_t wave_size = ((sample_rate / desired_freq + 0.5));
-    // int16_t sine_buffer[wave_size];
-    // int16_t stereo_buffer[2 * wave_size]; // Stereo buffer (L/R interleaved)
-    // // Generate sine wave
-    // generate_sine_wave(sine_buffer, WAVE_SIZE, wave_amplitude);
-
-    #endif
-
-    #ifdef I2S
     I2S_Init();
     WavInfo wavInfo;
     int err = parseWav(beep_stereo_wav, beep_stereo_wav_len, &wavInfo);
@@ -58,12 +43,6 @@ void Play_Music(void){
            (int)wavInfo.numChannels,
            wavInfo.dataSize);
 
-    // Fill the stereo buffer
-    // for (int i = 0; i < WAVE_SIZE; i++)
-    // {
-    //     stereo_buffer[2 * i + 0] = sine_buffer[i]; // Left
-    //     stereo_buffer[2 * i + 1] = sine_buffer[i]; // Right
-    // }
     if (hi2s1.State == HAL_I2S_STATE_READY){printf("I2S initialized successfully.\n");}
     else{printf("I2S initialization failed.\n");}
     // if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)sine_buffer, 1 * WAVE_SIZE) != HAL_OK)
@@ -72,7 +51,6 @@ void Play_Music(void){
         printf("DMA transmit error, ErrorCode: %lu\n", hi2s1.ErrorCode);
         Error_Handler_2();
     }
-    #endif
 }
 
 #define OCTAVE_THRESHOLD_ANGLE 12  // Change this to adjust sensitivity
@@ -160,7 +138,9 @@ int main(void){
     #ifdef I2C
     // Initialize I2C for MCP4725 DAC communication.
     if (I2C2_Init() != SUCCESS){printf("I2C2 Intialization failed\n");}
-    // I2C2_ScanBus();
+        else
+        printf("I2C2 Intialized Success\n");
+    I2C2_ScanBus();
     uint16_t wave_size = (uint16_t)(sample_rate / DESIRED_FREQUENCY + 0.5);
     int16_t sine_buffer[wave_size];
     generate_sine_wave(sine_buffer, wave_size, wave_amplitude);
@@ -174,8 +154,7 @@ int main(void){
     }
     #endif
 
-
-    #ifdef I2S_test
+    #ifdef I2S
     Play_Music();
     while (1)
     {
