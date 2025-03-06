@@ -9,20 +9,30 @@
 #include <stdbool.h>
 #include <wav_packet_reader.h>
 #include "../../beep_stereo/beep_stereo_array.h"
+#include <ADC.h>
 
 // PINOUTS ******************************************************************************
 #define PIEZO_R_INDEX_PIN ADC_1 // Pin 37 - Piezo Sensor (ADC_1)
+
 // DEFINE VARIABLES *********************************************************************
 // #define DESIRED_FREQUENCY   293.7      // B3
 // #define DESIRED_FREQUENCY   261.6      // C4
 // #define DESIRED_FREQUENCY   246.9      // D4
 #define DESIRED_FREQUENCY 440 // C4
+
+// PIEZO ----------
+#define WhiteKey 100
+#define BlackKey 60
 // DEFINE TESTS *************************************************************************
 // #define OCTAVE_TEST
-#define I2S_test
+// #define I2S_test
 // #define I2S
-#define I2C
-#define PIEZO_TEST
+// #define I2C
+
+#define PIEZO
+#define PIEZO_HYSTERESIS
+// Global Variables *********************************************************************
+
 // **************************************************************************************
 
 #ifdef I2C
@@ -225,14 +235,30 @@ int main(void)
     }
 #endif // OCTAVE_TEST
 
-#ifdef PIEZO_TEST
-    int i = 0;
+#ifdef PIEZO
+    // int i = 0;
+
     while (1)
     {
-        printf(">Piezo:%d:%d \n", i, ADC_Read(PIEZO_R_INDEX_PIN));
-        HAL_Delay(100);
-        i++;
-        
+        uint16_t Piezo_Read = ADC_Read(PIEZO_R_INDEX_PIN);
+
+        printf(">Piezo:%d\n", Piezo_Read);
+
+#ifdef PIEZO_HYSTERESIS
+        // Hysteresis White Keys - Hard Press
+        if (Piezo_Read > 100)
+        {
+            printf("White Key Pressed\n");
+        }
+        // Hysteresis Black Keys - Softer Press
+        else if (Piezo_Read < 60)
+        {
+            printf("White Key Released\n");
+        }
+#endif // PIEZO_HYSTERESIS
+
+        HAL_Delay(20);
+        // i++;
     }
-#endif // PIEZO_TEST
+#endif // PIEZO
 }
