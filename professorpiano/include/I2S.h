@@ -10,8 +10,8 @@
  * 
  **/
 
-#ifndef I2S
-#define I2S
+#ifndef I2S_H
+#define I2S_H
 
 #include "stm32f4xx_hal.h"
 
@@ -28,4 +28,4 @@ void HAL_I2S_MspInit(I2S_HandleTypeDef *hi2s);
  */
 void Error_Handler_2(void);
 
-#endif // I2S
+#endif // I2S_H

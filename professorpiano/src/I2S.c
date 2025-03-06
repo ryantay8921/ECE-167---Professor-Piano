@@ -13,7 +13,7 @@ void I2S_Init(void) {
     hi2s1.Init.Mode = I2S_MODE_MASTER_TX;
     hi2s1.Init.Standard = I2S_STANDARD_PHILIPS;
     hi2s1.Init.DataFormat = I2S_DATAFORMAT_16B;
-    hi2s1.Init.MCLKOutput = I2S_MCLKOUTPUT_ENABLE; // Enable MCLK (optional)
+    hi2s1.Init.MCLKOutput = I2S_MCLKOUTPUT_DISABLE; // Enable MCLK (optional)
     hi2s1.Init.AudioFreq = I2S_AUDIOFREQ_48K;
     hi2s1.Init.CPOL = I2S_CPOL_LOW;
     hi2s1.Init.ClockSource = I2S_CLOCK_PLL;
@@ -45,12 +45,12 @@ void HAL_I2S_MspInit(I2S_HandleTypeDef* hi2s) {
         HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
         // Configure PC6 for I2S2 MCLK (if used)
-        GPIO_InitStruct.Pin = GPIO_PIN_6;
-        GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-        GPIO_InitStruct.Pull = GPIO_NOPULL;
-        GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-        GPIO_InitStruct.Alternate = GPIO_AF5_SPI2;
-        HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+        // GPIO_InitStruct.Pin = GPIO_PIN_6;
+        // GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+        // GPIO_InitStruct.Pull = GPIO_NOPULL;
+        // GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+        // GPIO_InitStruct.Alternate = GPIO_AF5_SPI2;
+        // HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
 
         /**I2S2 GPIO Configuration    

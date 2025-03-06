@@ -1,9 +1,8 @@
 #include "stm32f4xx_hal.h"
 #include "I2S.h"
-#include "I2C1.h"
-#include "I2C2.h"
+#include "I2C.h"
 #include "Board.h"
-#include "sine_wave.h"
+#include "ADC.h"
 #include <stdio.h>
 #include <BNO055.h>
 #include <stdbool.h>
@@ -73,20 +72,8 @@ void Play_Music(void)
            (int)wavInfo.numChannels,
            wavInfo.dataSize);
 
-    // Fill the stereo buffer
-    // for (int i = 0; i < WAVE_SIZE; i++)
-    // {
-    //     stereo_buffer[2 * i + 0] = sine_buffer[i]; // Left
-    //     stereo_buffer[2 * i + 1] = sine_buffer[i]; // Right
-    // }
-    if (hi2s1.State == HAL_I2S_STATE_READY)
-    {
-        printf("I2S initialized successfully.\n");
-    }
-    else
-    {
-        printf("I2S initialization failed.\n");
-    }
+    if (hi2s1.State == HAL_I2S_STATE_READY){printf("I2S initialized successfully.\n");}
+    else{printf("I2S initialization failed.\n");}
     // if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)sine_buffer, 1 * WAVE_SIZE) != HAL_OK)
     // if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)stereo_buffer, 2 * WAVE_SIZE) != HAL_OK)
     if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)wavInfo.dataPtr, wavInfo.dataSize / 2) != HAL_OK)
@@ -94,8 +81,8 @@ void Play_Music(void)
         printf("DMA transmit error, ErrorCode: %lu\n", hi2s1.ErrorCode);
         Error_Handler_2();
     }
-#endif
 }
+#endif
 
 #define OCTAVE_THRESHOLD_ANGLE 12 // Change this to adjust sensitivity
 #define OCTAVE_THRESHOLD_ACCEL .4 // Adjust based on real-world testing
@@ -183,11 +170,10 @@ int main(void)
 
 #ifdef I2C
     // Initialize I2C for MCP4725 DAC communication.
-    if (I2C2_Init() != SUCCESS)
-    {
-        printf("I2C2 Intialization failed\n");
-    }
-    // I2C2_ScanBus();
+    if (I2C2_Init() != SUCCESS){printf("I2C2 Intialization failed\n");}
+        else
+        printf("I2C2 Intialized Success\n");
+    I2C2_ScanBus();
     uint16_t wave_size = (uint16_t)(sample_rate / DESIRED_FREQUENCY + 0.5);
     int16_t sine_buffer[wave_size];
     generate_sine_wave(sine_buffer, wave_size, wave_amplitude);
@@ -203,7 +189,7 @@ int main(void)
     }
 #endif
 
-#ifdef I2S_test
+#ifdef I2S
     Play_Music();
     while (1)
     {
