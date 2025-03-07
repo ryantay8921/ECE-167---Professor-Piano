@@ -8,14 +8,34 @@
 #include <stdbool.h>
 #include <wav_packet_reader.h>
 #include "../../beep_stereo/beep_stereo_array.h"
+#include <ADC.h>
+#include <Piezo_File.h>
 
 // PINOUTS ******************************************************************************
-#define PIEZO_R_INDEX_PIN ADC_1 // Pin 37 - Piezo Sensor (ADC_1)
+// #define PIEZO_R_INDEX_PIN ADC_1 // Pin 37 - Piezo Sensor (ADC_1)
+
+// DEFINE VARIABLES *********************************************************************
+// #define DESIRED_FREQUENCY   293.7      // B3
+// #define DESIRED_FREQUENCY   261.6      // C4
+// #define DESIRED_FREQUENCY   246.9      // D4
+#define DESIRED_FREQUENCY 440 // C4
+
+// PIEZO ----------
+// #define WhiteKey 100
+// #define BlackKey 60
 // DEFINE TESTS *************************************************************************
 // #define OCTAVE_TEST
-#define I2S
+
+// #define I2S_test
+// #define I2S
 // #define I2C
-// #define PIEZO_TEST
+
+#define PIEZO
+// #define PIEZO_TELEPLOT
+#define PIEZO_HYSTERESIS
+// #define HAPPY_BIRTHDAY
+// Global Variables *********************************************************************
+
 // **************************************************************************************
 
 #ifdef I2C
@@ -55,8 +75,14 @@ void Play_Music(void){
            (int)wavInfo.numChannels,
            wavInfo.dataSize);
 
-    if (hi2s1.State == HAL_I2S_STATE_READY){printf("I2S initialized successfully.\n");}
-    else{printf("I2S initialization failed.\n");}
+    if (hi2s1.State == HAL_I2S_STATE_READY)
+    {
+        printf("I2S initialized successfully.\n");
+    }
+    else
+    {
+        printf("I2S initialization failed.\n");
+    }
     // if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)sine_buffer, 1 * WAVE_SIZE) != HAL_OK)
     // if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)stereo_buffer, 2 * WAVE_SIZE) != HAL_OK)
     if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)wavInfo.dataPtr, wavInfo.dataSize / 2) != HAL_OK)
@@ -76,6 +102,7 @@ void Play_Music(void){
 #define SAMPLE_SIZE 10 // Reduced sample size for faster response
 #define DT 0.00001     // Time step in seconds
 
+#ifdef OCTAVE_TEST
 // Arrays to store previous readings
 float gyroX_samples[SAMPLE_SIZE] = {0};
 float gyroY_samples[SAMPLE_SIZE] = {0};
@@ -145,6 +172,7 @@ void updateOctave(float angleZ, float accelX)
         }
     }
 }
+#endif // OCTAVE_TEST
 
 int main(void)
 {
@@ -154,8 +182,11 @@ int main(void)
 
 #ifdef I2C
     // Initialize I2C for MCP4725 DAC communication.
-    if (I2C2_Init() != SUCCESS){printf("I2C2 Intialization failed\n");}
-        else
+    if (I2C2_Init() != SUCCESS)
+    {
+        printf("I2C2 Intialization failed\n");
+    }
+    else
         printf("I2C2 Intialized Success\n");
     I2C2_ScanBus();
     uint16_t wave_size = (uint16_t)(sample_rate / DESIRED_FREQUENCY + 0.5);
@@ -218,15 +249,27 @@ int main(void)
     }
 #endif // OCTAVE_TEST
 
-#ifdef PIEZO_TEST
-    int i = 0;
+#ifdef PIEZO
+    // int i = 0;
+
     while (1)
     {
-        printf(">Piezo:%d:%d \n", i, ADC_Read(PIEZO_R_INDEX_PIN));
-        HAL_Delay(100);
-        i++;
-        
-    }
-#endif // PIEZO_TEST
+        uint16_t Piezo_Read = ADC_Read(PIEZO_R_INDEX_PIN);
+#ifdef PIEZO_TELEPLOT
+        printf(">Piezo:%d\n", Piezo_Read);
+#endif // PIEZO_TELEPLOT
 
+#ifdef PIEZO_HYSTERESIS
+        // Hysteresis White Keys - Hard Press
+        PiezoMovingPeakDetector(Piezo_Read);
+        // WhiteOrBlackKey(Piezo_Read);
+#endif // PIEZO_HYSTERESIS
+#ifdef HAPPY_BIRTHDAY
+        Happy_Birthday(Piezo_Read);
+#endif // HAPPY_BIRTHDAY
+
+        HAL_Delay(20);
+        // i++;
+    }
+#endif // PIEZO
 }
