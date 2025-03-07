@@ -9,9 +9,10 @@
 #include <wav_packet_reader.h>
 #include "../../beep_stereo/beep_stereo_array.h"
 #include <ADC.h>
+#include <Piezo_File.h>
 
 // PINOUTS ******************************************************************************
-#define PIEZO_R_INDEX_PIN ADC_1 // Pin 37 - Piezo Sensor (ADC_1)
+// #define PIEZO_R_INDEX_PIN ADC_1 // Pin 37 - Piezo Sensor (ADC_1)
 
 // DEFINE VARIABLES *********************************************************************
 // #define DESIRED_FREQUENCY   293.7      // B3
@@ -20,8 +21,8 @@
 #define DESIRED_FREQUENCY 440 // C4
 
 // PIEZO ----------
-#define WhiteKey 100
-#define BlackKey 60
+// #define WhiteKey 100
+// #define BlackKey 60
 // DEFINE TESTS *************************************************************************
 // #define OCTAVE_TEST
 
@@ -30,7 +31,9 @@
 // #define I2C
 
 #define PIEZO
+// #define PIEZO_TELEPLOT
 #define PIEZO_HYSTERESIS
+// #define HAPPY_BIRTHDAY
 // Global Variables *********************************************************************
 
 // **************************************************************************************
@@ -239,21 +242,18 @@ int main(void)
     while (1)
     {
         uint16_t Piezo_Read = ADC_Read(PIEZO_R_INDEX_PIN);
-
+#ifdef PIEZO_TELEPLOT
         printf(">Piezo:%d\n", Piezo_Read);
+#endif // PIEZO_TELEPLOT
 
 #ifdef PIEZO_HYSTERESIS
         // Hysteresis White Keys - Hard Press
-        if (Piezo_Read > 100)
-        {
-            printf("White Key Pressed\n");
-        }
-        // Hysteresis Black Keys - Softer Press
-        else if (Piezo_Read < 60)
-        {
-            printf("White Key Released\n");
-        }
+        PiezoMovingPeakDetector(Piezo_Read);
+        // WhiteOrBlackKey(Piezo_Read);
 #endif // PIEZO_HYSTERESIS
+#ifdef HAPPY_BIRTHDAY
+        Happy_Birthday(Piezo_Read);
+#endif // HAPPY_BIRTHDAY
 
         HAL_Delay(20);
         // i++;
