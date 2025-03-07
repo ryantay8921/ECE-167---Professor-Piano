@@ -3,7 +3,7 @@ import wave
 import struct
 
 # Parameters for WAV file generation
-samplerate = 48400     # 48 kHz sample rate
+samplerate = 48000     # 48 kHz sample rate
 duration_s = 0.25      # 0.25 seconds
 num_frames = int(samplerate * duration_s)
 # freq = 261.26           # 440 Hz, "A4" tone
