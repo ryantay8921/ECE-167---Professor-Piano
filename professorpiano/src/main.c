@@ -4,23 +4,18 @@
 #include "Board.h"
 #include "ADC.h"
 #include <stdio.h>
-#include <BNO055.h>
+#include <BNO055_A.h>
 #include <stdbool.h>
 #include <wav_packet_reader.h>
 #include "../../beep_stereo/beep_stereo_array.h"
 
 // PINOUTS ******************************************************************************
 #define PIEZO_R_INDEX_PIN ADC_1 // Pin 37 - Piezo Sensor (ADC_1)
-// DEFINE VARIABLES *********************************************************************
-// #define DESIRED_FREQUENCY   293.7      // B3
-// #define DESIRED_FREQUENCY   261.6      // C4
-// #define DESIRED_FREQUENCY   246.9      // D4
-#define DESIRED_FREQUENCY 440 // C4
 // DEFINE TESTS *************************************************************************
 // #define OCTAVE_TEST
 #define I2S
 // #define I2C
-#define PIEZO_TEST
+// #define PIEZO_TEST
 // **************************************************************************************
 
 #ifdef I2C
@@ -32,8 +27,7 @@ const int16_t wave_amplitude = 2047; // Peak amplitude (half the DAC range)
 const int16_t wave_offset = 2047;    // Offset to center sine wave in [0,4094]
 #endif
 
-void Play_Music(void)
-{
+void Play_Music(void){
 #ifdef I2C
     // int16_t desired_freq = DESIRED_FREQUENCY;
     // int32_t sample_rate = 480000;
@@ -70,8 +64,8 @@ void Play_Music(void)
         printf("DMA transmit error, ErrorCode: %lu\n", hi2s1.ErrorCode);
         Error_Handler_2();
     }
-}
 #endif
+}
 
 #define OCTAVE_THRESHOLD_ANGLE 12 // Change this to adjust sensitivity
 #define OCTAVE_THRESHOLD_ACCEL .4 // Adjust based on real-world testing
@@ -156,6 +150,7 @@ int main(void)
 {
     BOARD_Init();
     ADC_Init();
+    // BNO055_Init();
 
 #ifdef I2C
     // Initialize I2C for MCP4725 DAC communication.
@@ -182,13 +177,26 @@ int main(void)
     Play_Music();
     while (1)
     {
-        printf("Streaming %dHz sine wave at %ld Hz sample rate...\n", DESIRED_FREQUENCY, HAL_RCC_GetSysClockFreq());
-        HAL_Delay(20000);
+        // // Read gyroscope values
+        // float rawX = (BNO055_ReadGyroX() - 18.19) / 2.98;
+        // float rawY = (BNO055_ReadGyroY()) / 2.98;
+        // float rawZ = (BNO055_ReadGyroZ() - 9.52) / 8.4;
+        // // printf("X: %0.1f, Y: %0.1f, Z: %0.1f\n", rawX, rawY, rawZ);
+
+        // float filteredZ = trapezoidal_average(gyroZ_samples, rawZ) - DRIFT_CORRECTIONZ * (HAL_GetTick());
+        // angleZ += ((filteredZ + prevZ) * 0.5 * DT);
+        // prevZ = filteredZ;
+
+        // // Read accelerometer values
+        // float Scaled_X = (float)BNO055_ReadAccelX() / 900.0;
+
+        // // Call the function to check for octave changes
+        // updateOctave(300 * angleZ, Scaled_X);
+        // HAL_Delay(100); // Adjust delay to prevent excessive octave changes
     }
 #endif
 
 #ifdef OCTAVE_TEST
-    BNO055_Init();
     while (TRUE)
     {
         // Read gyroscope values
@@ -220,4 +228,5 @@ int main(void)
         
     }
 #endif // PIEZO_TEST
+
 }
