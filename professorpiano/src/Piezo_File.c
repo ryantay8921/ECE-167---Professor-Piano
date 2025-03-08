@@ -24,6 +24,9 @@
 Alternatively, I might just use a function for the song instead of a state machine.
  */
 
+// HJappy Birthday Notes
+// GAGCBGGAGDCGGGECCBAFFECDC
+
 // INCLUDES ***************************************************************************************
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,17 +37,27 @@ Alternatively, I might just use a function for the song instead of a state machi
 #define HAPPY_BIRTHDAY_FUNCTION
 
 // DEFINES ****************************************************************************************
-// #define WhiteKey 100
-// #define BlackKey 60
+// #define Index_WhiteKey 100
+// #define Index_BlackKey 60
 
 #define PEAK_WINDOW 10
 // GLOBAL VARIABLES ***** **************************************************************************
-volatile uint16_t adcBuffer[PEAK_WINDOW] = {0};  // Circular buffer for peak detection
-volatile uint16_t adcBufferIndex = 0;            // Index for circular buffer
-volatile uint16_t PiezoPeak = 0;                 // Current peak value for peak detection or moving average
+volatile uint16_t adcBuffer[PEAK_WINDOW] = {0}; // Circular buffer for peak detection
+volatile uint16_t adcBufferIndex = 0;           // Index for circular buffer
+volatile uint16_t PiezoPeak = 0;                // Current peak value for peak detection or moving average
 // TYPEDEFS ***************************************************************************************
 
 // LOOKUP TABLES **********************************************************************************
+const Note_t NOTE_MAP[5][2] =
+    {
+        /* WHITE_KEY  BLACK_KEY      FINGER */
+        {Note_C, Note_Cs}, /* Thumb */
+        {Note_D, Note_Ds}, /* Index */
+        {Note_E, Note_F},  /* Middle */
+        {Note_Fs, Note_G}, /* Ring */
+        {Note_Gs, Note_A}  /* Pinky */
+};
+
 const char *HAPPY_BIRTHDAY[] = {
     "G",
     "A",
@@ -71,6 +84,7 @@ const char *HAPPY_BIRTHDAY[] = {
     "D",
     "C"};
 
+/*
 const char *Fingers[] = {
     "Thumb",
     "Index",
@@ -90,34 +104,11 @@ const char *PianoKeys[] = {
     "D#",
     "F#",
     "G#",
-    "A#"};
+    "A#"
+};
+*/
+
 // ************************************************************************************************
-
-#ifdef HAPPY_BIRTHDAY_STATES
-// GAGCBGGAGDCGGGECCBAFFECDC
-#endif // HAPPY_BIRTHDAY_STATES
-
-// uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read)
-// {
-//     // Add the new sample to the buffer
-//     adcBuffer[adcBufferIndex] = Piezo_Read;
-
-//     // Update the buffer index (circular buffer)
-//     adcBufferIndex = (adcBufferIndex + 1) % PEAK_WINDOW;
-
-//     // Find the new peak in the buffer
-//     PiezoPeak = 0;
-//     for (int i = 0; i < PEAK_WINDOW; i++)
-//     {
-//         if (adcBuffer[i] > PiezoPeak)
-//         {
-//             PiezoPeak = adcBuffer[i];
-//         }
-//     }
-
-//     return PiezoPeak;
-// }
-
 uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read)
 {
     static uint16_t lastAdcValue = 0; // Track the last ADC value
@@ -146,13 +137,13 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read)
 
 int WhiteOrBlackKey(int PiezoPeak)
 {
-    if (PiezoPeak > WhiteKey)
+    if (PiezoPeak > Index_WhiteKey)
     {
         printf("White Key Pressed (Peak: %d)\n", PiezoPeak);
         PiezoPeak = 0;
         return 1;
     }
-    else if ((PiezoPeak > BlackKey) && (PiezoPeak < WhiteKey))
+    else if ((PiezoPeak > Index_BlackKey) && (PiezoPeak < Index_WhiteKey))
     {
         printf("Black Key Pressed (Peak: %d)\n", PiezoPeak);
         PiezoPeak = 0;
@@ -162,6 +153,25 @@ int WhiteOrBlackKey(int PiezoPeak)
     else
     {
         PiezoPeak = 0;
+        return -1;
+    }
+}
+
+Finger_t GetFingerFromADC(uint16_t adcPin)
+{
+    switch (adcPin)
+    {
+    case PIEZO_R_THUMB_PIN:
+        return Thumb;
+    case PIEZO_R_INDEX_PIN:
+        return Index;
+    case PIEZO_R_MIDDLE_PIN:
+        return Middle;
+    case PIEZO_R_RING_PIN:
+        return Ring;
+    case PIEZO_R_PINKY_PIN:
+        return Pinky;
+    default:
         return -1;
     }
 }
