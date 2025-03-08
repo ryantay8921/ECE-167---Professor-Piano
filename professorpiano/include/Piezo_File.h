@@ -94,9 +94,9 @@ typedef enum
 extern const char *HAPPY_BIRTHDAY[];
 extern const Note_t NOTE_MAP[5][2];
 // FUNCTION PROTOTYPES ****************************************************************************
-uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read);
-int WhiteOrBlackKey(int PiezoPeak);
-Finger_t GetFingerFromADC(uint16_t adcPin);
+uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger);
+int WhiteOrBlackKey(int PiezoPeak, Finger_t finger);
+Finger_t WhatFinger(uint16_t adcPin);
 
 int GetNoteFromFinger(int Finger, int SharpFlat);
 int Happy_Birthday();

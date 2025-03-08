@@ -109,8 +109,9 @@ const char *PianoKeys[] = {
 */
 
 // ************************************************************************************************
-uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read)
+uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger)
 {
+    /*
     static uint16_t lastAdcValue = 0; // Track the last ADC value
     static uint16_t maxPeak = 0;      // Store the detected peak
     static uint8_t isRising = 0;      // Track if the signal is rising
@@ -133,74 +134,63 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read)
 
     lastAdcValue = Piezo_Read;
     return 0; // Return 0 if not a valid peak yet
+    */
+    // Use arrays to track state for each finger
+    static uint16_t lastAdcValue[5] = {0};
+    static uint16_t maxPeak[5] = {0};
+    static uint8_t isRising[5] = {0};
+
+    if (Piezo_Read > lastAdcValue[finger])
+    {
+        // Signal is rising, update the peak
+        maxPeak[finger] = Piezo_Read;
+        isRising[finger] = 1;
+    }
+    else if (isRising[finger] && Piezo_Read < lastAdcValue[finger])
+    {
+        // Signal started dropping, finalize the peak
+        uint16_t finalPeak = maxPeak[finger];
+        maxPeak[finger] = 0;
+        isRising[finger] = 0;
+        lastAdcValue[finger] = Piezo_Read;
+
+        // Process the peak right away
+        KeyType_t keyType = WhiteOrBlackKey(finalPeak, finger);
+        if ((keyType == 0) || (keyType == 1))
+        { // -1 could indicate "no valid press"
+            Note_t note = NOTE_MAP[finger][keyType];
+            printf("%s Key Pressed on %d finger (Peak: %d, Note: %d)\n",
+                   keyType == WHITE_KEY ? "White" : "Black",
+                   finger, finalPeak, note);
+
+            // Additional processing or return a struct with all info
+        }
+
+        return finalPeak;
+    }
+
+    lastAdcValue[finger] = Piezo_Read;
+    return 0;
 }
 
-int WhiteOrBlackKey(int PiezoPeak)
+int WhiteOrBlackKey(int PiezoPeak, Finger_t finger)
 {
     if (PiezoPeak > Index_WhiteKey)
     {
-        printf("White Key Pressed (Peak: %d)\n", PiezoPeak);
-        PiezoPeak = 0;
-        return 1;
+        // printf("White Key Pressed (Peak: %d)\n", PiezoPeak);
+        // PiezoPeak = 0;
+        return WHITE_KEY;
     }
     else if ((PiezoPeak > Index_BlackKey) && (PiezoPeak < Index_WhiteKey))
     {
-        printf("Black Key Pressed (Peak: %d)\n", PiezoPeak);
-        PiezoPeak = 0;
-        return 0;
+        // printf("Black Key Pressed (Peak: %d)\n", PiezoPeak);
+        // PiezoPeak = 0;
+        return BLACK_KEY;
     }
     // else Piezo reading is too small or was untapped
     else
     {
         PiezoPeak = 0;
-        return -1;
-    }
-}
-
-Finger_t GetFingerFromADC(uint16_t adcPin)
-{
-    switch (adcPin)
-    {
-    case PIEZO_R_THUMB_PIN:
-        return Thumb;
-    case PIEZO_R_INDEX_PIN:
-        return Index;
-    case PIEZO_R_MIDDLE_PIN:
-        return Middle;
-    case PIEZO_R_RING_PIN:
-        return Ring;
-    case PIEZO_R_PINKY_PIN:
-        return Pinky;
-    default:
-        return -1;
-    }
-}
-
-int GetNoteFromFinger(int Finger, int SharpFlat)
-{
-    // Right Hand
-    if (Finger == 0)
-    {
-        return 0 + SharpFlat;
-    }
-    else if (Finger == 1)
-    {
-        return 2 + SharpFlat;
-    }
-    else if (Finger == 2)
-    {
-        return 4 + SharpFlat;
-    }
-    else if (Finger == 3)
-    {
-        return 5 + SharpFlat;
-    }
-    else if (Finger == 4)
-    {
-        return 7 + SharpFlat;
-    }
-    else
-    {
         return -1;
     }
 }

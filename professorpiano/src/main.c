@@ -276,7 +276,7 @@ int main(void)
         // Process all fingers
         for (int i = 0; i < 5; i++)
         {
-            uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i]);
+            uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i);
         }
 #endif // PIEZO_HYSTERESIS
 
