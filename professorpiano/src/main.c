@@ -27,13 +27,13 @@
 // #define OCTAVE_TEST
 
 // #define I2S_test
-#define I2S
+// #define I2S
 // #define I2C
 
-// #define PIEZO
+#define PIEZO
 // #define PIEZO_TELEPLOT
 // #define PIEZO_HYSTERESIS
-// #define HAPPY_BIRTHDAY
+#define HAPPY_BIRTHDAY
 // Global Variables *********************************************************************
 
 // **************************************************************************************

@@ -171,12 +171,55 @@ int WhiteOrBlackKey(int PiezoPeak, Finger_t finger)
     }
 }
 
-const int Song_Length = sizeof(HAPPY_BIRTHDAY) / sizeof(HAPPY_BIRTHDAY[0]);
 int Happy_Birthday()
 {
-            for (int i = 0; i < Song_Length; i++)
+    const int Song_Length = sizeof(HAPPY_BIRTHDAY) / sizeof(HAPPY_BIRTHDAY[0]);
+    int current_note_index = 0;
+
+    while (current_note_index < Song_Length)
+    {
+        const char *expected_note = HAPPY_BIRTHDAY[current_note_index];
+        printf("Play the next note: %s\n", expected_note);
+
+        // Wait for the correct note to be played
+        int correct_note_played = 0;
+        while (!correct_note_played)
+        {
+            // Read all fingers
+            uint16_t Piezo_Read_Index[5] =
+                {
+                    ADC_Read(PIEZO_R_THUMB_PIN),
+                    ADC_Read(PIEZO_R_INDEX_PIN),
+                    ADC_Read(PIEZO_R_MIDDLE_PIN),
+                    ADC_Read(PIEZO_R_RING_PIN),
+                    ADC_Read(PIEZO_R_PINKY_PIN)};
+
+            // Process all fingers
+            for (int i = 0; i < 5; i++)
             {
-                printf("%s\n", HAPPY_BIRTHDAY[i]);
+                uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i);
+                if (peak > 0)
+                {
+                    // Check if the played note matches the expected note
+                    KeyType_t keyType = WhiteOrBlackKey(peak, (Finger_t)i);
+                    if ((keyType == 0) || (keyType == 1))
+                    {
+                        Note_t played_note = NOTE_MAP[i][keyType];
+                        if (played_note == expected_note)
+                        {
+                            correct_note_played = 1;
+                            break;
+                        }
+                        else
+                        {
+                            printf("Wrong note! You played: %s, expected: %s\n", played_note, expected_note);
+                        }
+                    }
+                }
             }
+        }
+        current_note_index++;
+    }
+    printf("Congratulations! You played the entire song!\n");
     return 0;
 }
