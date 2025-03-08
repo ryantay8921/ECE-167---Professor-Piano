@@ -44,35 +44,6 @@ void HAL_I2S_MspInit(I2S_HandleTypeDef* hi2s) {
         GPIO_InitStruct.Alternate = GPIO_AF5_SPI2;
         HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
-        // Configure PC6 for I2S2 MCLK (if used)
-        // GPIO_InitStruct.Pin = GPIO_PIN_6;
-        // GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-        // GPIO_InitStruct.Pull = GPIO_NOPULL;
-        // GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-        // GPIO_InitStruct.Alternate = GPIO_AF5_SPI2;
-        // HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
-
-
-        /**I2S2 GPIO Configuration    
-        PC3     ------> I2S2_SD
-        PB12     ------> I2S2_WS
-        PB13     ------> I2S2_CK
-        PC6     ------> I2S2_MCK 
-        */
-        // GPIO_InitStruct.Pin = GPIO_PIN_3|GPIO_PIN_6;
-        // GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-        // GPIO_InitStruct.Pull = GPIO_NOPULL;
-        // GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-        // GPIO_InitStruct.Alternate = GPIO_AF5_SPI2;
-        // HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
-
-        // GPIO_InitStruct.Pin = GPIO_PIN_12|GPIO_PIN_13;
-        // GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-        // GPIO_InitStruct.Pull = GPIO_NOPULL;
-        // GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-        // GPIO_InitStruct.Alternate = GPIO_AF5_SPI2;
-        // HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-
         // Configure DMA for SPI2_TX
         hdma_spi2_tx.Instance = DMA1_Stream4;  // Adjust stream as necessary
         hdma_spi2_tx.Init.Channel = DMA_CHANNEL_0;  // Adjust channel as necessary
@@ -90,8 +61,6 @@ void HAL_I2S_MspInit(I2S_HandleTypeDef* hi2s) {
         {
             Error_Handler_2();
         }
-
-        // Link DMA handle to I2S handle
         __HAL_LINKDMA(hi2s, hdmatx, hdma_spi2_tx);
     }
 }
