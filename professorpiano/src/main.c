@@ -252,18 +252,42 @@ int main(void)
 
     while (1)
     {
-        uint16_t Piezo_Read = ADC_Read(PIEZO_R_INDEX_PIN);
-#ifdef PIEZO_TELEPLOT
-        printf(">Piezo:%d\n", Piezo_Read);
-#endif // PIEZO_TELEPLOT
+        /* 
+        uint16_t Piezo_Read_Thumb = ADC_Read(PIEZO_R_THUMB_PIN);
+        uint16_t Piezo_Read_Index = ADC_Read(PIEZO_R_INDEX_PIN);
+        uint16_t Piezo_Read_Middle = ADC_Read(PIEZO_R_MIDDLE_PIN);
+        uint16_t Piezo_Read_Ring = ADC_Read(PIEZO_R_RING_PIN);
+        uint16_t Piezo_Read_Pinky = ADC_Read(PIEZO_R_PINKY_PIN); 
+        */
+       // Read all fingers
+       uint16_t Piezo_Read_Index[5] = {
+           ADC_Read(PIEZO_R_THUMB_PIN),
+           ADC_Read(PIEZO_R_INDEX_PIN),
+           ADC_Read(PIEZO_R_MIDDLE_PIN),
+           ADC_Read(PIEZO_R_RING_PIN),
+           ADC_Read(PIEZO_R_PINKY_PIN)
+       };
 
 #ifdef PIEZO_HYSTERESIS
-        // Hysteresis White Keys - Hard Press
-        PiezoMovingPeakDetector(Piezo_Read);
-        // WhiteOrBlackKey(Piezo_Read);
+        // PiezoMovingPeakDetector(Piezo_Read_Index);
+
+        // Process all fingers
+        for (int i = 0; i < 5; i++)
+        {
+            uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i]);
+        }
 #endif // PIEZO_HYSTERESIS
+
+#ifdef PIEZO_TELEPLOT
+        printf(">Thumb:%d\n", Piezo_Read_Thumb);
+        printf(">Index:%d\n", Piezo_Read_Index);
+        printf(">Middle:%d\n", Piezo_Read_Middle);
+        printf(">Ring:%d\n", Piezo_Read_Ring);
+        printf(">Pinky:%d\n", Piezo_Read_Pinky);
+#endif // PIEZO_TELEPLOT
+
 #ifdef HAPPY_BIRTHDAY
-        Happy_Birthday(Piezo_Read);
+        Happy_Birthday(Piezo_Read_Index);
 #endif // HAPPY_BIRTHDAY
 
         HAL_Delay(20);
