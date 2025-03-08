@@ -257,6 +257,7 @@
   */
  int8_t BNO055_Init(void)
  {
+    I2C_ScanBus();
      TIMER_Init(); // Initialize timer module for delay functions.
      if (I2C_Init() != SUCCESS)
      {

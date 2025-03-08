@@ -18,7 +18,7 @@
 // #define DESIRED_FREQUENCY   293.7      // B3
 // #define DESIRED_FREQUENCY   261.6      // C4
 // #define DESIRED_FREQUENCY   246.9      // D4
-#define DESIRED_FREQUENCY 440 // C4
+// #define DESIRED_FREQUENCY 440 // C4
 
 // PIEZO ----------
 // #define WhiteKey 100
@@ -27,12 +27,12 @@
 // #define OCTAVE_TEST
 
 // #define I2S_test
-// #define I2S
+#define I2S
 // #define I2C
 
-#define PIEZO
+// #define PIEZO
 // #define PIEZO_TELEPLOT
-#define PIEZO_FREEPLAY
+// #define PIEZO_HYSTERESIS
 // #define HAPPY_BIRTHDAY
 // Global Variables *********************************************************************
 
@@ -49,14 +49,14 @@ const int16_t wave_offset = 2047;    // Offset to center sine wave in [0,4094]
 
 void Play_Music(void){
 #ifdef I2C
-    // int16_t desired_freq = DESIRED_FREQUENCY;
-    // int32_t sample_rate = 480000;
-    // int16_t wave_amplitude = 32767;
-    // uint16_t wave_size = ((sample_rate / desired_freq + 0.5));
-    // int16_t sine_buffer[wave_size];
-    // int16_t stereo_buffer[2 * wave_size]; // Stereo buffer (L/R interleaved)
-    // // Generate sine wave
-    // generate_sine_wave(sine_buffer, WAVE_SIZE, wave_amplitude);
+    int16_t desired_freq = DESIRED_FREQUENCY;
+    int32_t sample_rate = 480000;
+    int16_t wave_amplitude = 32767;
+    uint16_t wave_size = ((sample_rate / desired_freq + 0.5));
+    int16_t sine_buffer[wave_size];
+    int16_t stereo_buffer[2 * wave_size]; // Stereo buffer (L/R interleaved)
+    // Generate sine wave
+    generate_sine_wave(sine_buffer, WAVE_SIZE, wave_amplitude);
 
 #endif
 
@@ -83,8 +83,6 @@ void Play_Music(void){
     {
         printf("I2S initialization failed.\n");
     }
-    // if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)sine_buffer, 1 * WAVE_SIZE) != HAL_OK)
-    // if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)stereo_buffer, 2 * WAVE_SIZE) != HAL_OK)
     if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)wavInfo.dataPtr, wavInfo.dataSize / 2) != HAL_OK)
     {
         printf("DMA transmit error, ErrorCode: %lu\n", hi2s1.ErrorCode);
@@ -102,7 +100,7 @@ void Play_Music(void){
 #define SAMPLE_SIZE 10 // Reduced sample size for faster response
 #define DT 0.00001     // Time step in seconds
 
-#ifdef OCTAVE_TEST
+// #ifdef OCTAVE_TEST
 // Arrays to store previous readings
 float gyroX_samples[SAMPLE_SIZE] = {0};
 float gyroY_samples[SAMPLE_SIZE] = {0};
@@ -172,13 +170,12 @@ void updateOctave(float angleZ, float accelX)
         }
     }
 }
-#endif // OCTAVE_TEST
+// #endif // OCTAVE_TEST
 
 int main(void)
 {
     BOARD_Init();
     ADC_Init();
-    // BNO055_Init();
 
 #ifdef I2C
     // Initialize I2C for MCP4725 DAC communication.
@@ -206,23 +203,24 @@ int main(void)
 
 #ifdef I2S
     Play_Music();
+    BNO055_Init();
     while (1)
     {
-        // // Read gyroscope values
-        // float rawX = (BNO055_ReadGyroX() - 18.19) / 2.98;
-        // float rawY = (BNO055_ReadGyroY()) / 2.98;
-        // float rawZ = (BNO055_ReadGyroZ() - 9.52) / 8.4;
-        // // printf("X: %0.1f, Y: %0.1f, Z: %0.1f\n", rawX, rawY, rawZ);
+        // Read gyroscope values
+        float rawX = (BNO055_ReadGyroX() - 18.19) / 2.98;
+        float rawY = (BNO055_ReadGyroY()) / 2.98;
+        float rawZ = (BNO055_ReadGyroZ() - 9.52) / 8.4;
+        // printf("X: %0.1f, Y: %0.1f, Z: %0.1f\n", rawX, rawY, rawZ);
 
-        // float filteredZ = trapezoidal_average(gyroZ_samples, rawZ) - DRIFT_CORRECTIONZ * (HAL_GetTick());
-        // angleZ += ((filteredZ + prevZ) * 0.5 * DT);
-        // prevZ = filteredZ;
+        float filteredZ = trapezoidal_average(gyroZ_samples, rawZ) - DRIFT_CORRECTIONZ * (HAL_GetTick());
+        angleZ += ((filteredZ + prevZ) * 0.5 * DT);
+        prevZ = filteredZ;
 
-        // // Read accelerometer values
-        // float Scaled_X = (float)BNO055_ReadAccelX() / 900.0;
+        // Read accelerometer values
+        float Scaled_X = (float)BNO055_ReadAccelX() / 900.0;
 
-        // // Call the function to check for octave changes
-        // updateOctave(300 * angleZ, Scaled_X);
+        // Call the function to check for octave changes
+        updateOctave(300 * angleZ, Scaled_X);
         // HAL_Delay(100); // Adjust delay to prevent excessive octave changes
     }
 #endif

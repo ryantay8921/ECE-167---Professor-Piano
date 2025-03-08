@@ -62,6 +62,45 @@
      return SUCCESS;
  }
  
+ void HAL_I2C_MspInit(I2C_HandleTypeDef* hi2c)
+ {
+   GPIO_InitTypeDef GPIO_InitStruct = {0};
+   if(hi2c->Instance==I2C2)
+   {
+   /* USER CODE BEGIN I2C2_MspInit 0 */
+ 
+   /* USER CODE END I2C2_MspInit 0 */
+ 
+     __HAL_RCC_GPIOB_CLK_ENABLE();
+     /**I2C2 GPIO Configuration
+     PB10     ------> I2C2_SCL
+     PB9     ------> I2C2_SDA
+     */
+     GPIO_InitStruct.Pin = GPIO_PIN_10;
+     GPIO_InitStruct.Mode = GPIO_MODE_AF_OD;
+     GPIO_InitStruct.Pull = GPIO_NOPULL;
+     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+     GPIO_InitStruct.Alternate = GPIO_AF4_I2C2;
+     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 
+     GPIO_InitStruct.Pin = GPIO_PIN_9;
+     GPIO_InitStruct.Mode = GPIO_MODE_AF_OD;
+     GPIO_InitStruct.Pull = GPIO_PULLUP;
+     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+     GPIO_InitStruct.Alternate = GPIO_AF9_I2C2;
+     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 
+     /* Peripheral clock enable */
+     __HAL_RCC_I2C2_CLK_ENABLE();
+   /* USER CODE BEGIN I2C2_MspInit 1 */
+       HAL_NVIC_SetPriority(I2C2_EV_IRQn, 0, 0);
+       HAL_NVIC_EnableIRQ(I2C2_EV_IRQn);
+       HAL_NVIC_SetPriority(I2C2_ER_IRQn, 0, 0);
+       HAL_NVIC_EnableIRQ(I2C2_ER_IRQn);
+   /* USER CODE END I2C2_MspInit 1 */
+   }
+ }
+
  /** I2C_ReadRegister(I2CAddress, deviceRegisterAddress)
   *
   * Reads one device register on chosen I2C device.
