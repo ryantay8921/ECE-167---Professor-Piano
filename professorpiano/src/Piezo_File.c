@@ -111,30 +111,6 @@ const char *PianoKeys[] = {
 // ************************************************************************************************
 uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger)
 {
-    /*
-    static uint16_t lastAdcValue = 0; // Track the last ADC value
-    static uint16_t maxPeak = 0;      // Store the detected peak
-    static uint8_t isRising = 0;      // Track if the signal is rising
-
-    if (Piezo_Read > lastAdcValue)
-    {
-        // Signal is rising, update the peak
-        maxPeak = Piezo_Read;
-        isRising = 1;
-    }
-    else if (isRising && Piezo_Read < lastAdcValue)
-    {
-        // Signal started dropping, finalize the peak
-        PiezoPeak = maxPeak;
-        maxPeak = 0;
-        isRising = 0;
-        WhiteOrBlackKey(PiezoPeak);
-        return PiezoPeak;
-    }
-
-    lastAdcValue = Piezo_Read;
-    return 0; // Return 0 if not a valid peak yet
-    */
     // Use arrays to track state for each finger
     static uint16_t lastAdcValue[5] = {0};
     static uint16_t maxPeak[5] = {0};
@@ -198,9 +174,9 @@ int WhiteOrBlackKey(int PiezoPeak, Finger_t finger)
 const int Song_Length = sizeof(HAPPY_BIRTHDAY) / sizeof(HAPPY_BIRTHDAY[0]);
 int Happy_Birthday()
 {
-    for (int i = 0; i < Song_Length; i++)
-    {
-        printf("%s\n", HAPPY_BIRTHDAY[i]);
-    }
+            for (int i = 0; i < Song_Length; i++)
+            {
+                printf("%s\n", HAPPY_BIRTHDAY[i]);
+            }
     return 0;
 }

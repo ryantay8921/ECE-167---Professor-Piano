@@ -76,18 +76,18 @@ typedef enum
 
 typedef enum
 {
-    Note_C = 0,
-    Note_Cs = 1,
-    Note_D = 2,
-    Note_Ds = 3,
-    Note_E = 4,
-    Note_F = 5,
-    Note_Fs = 6,
-    Note_G = 7,
-    Note_Gs = 8,
-    Note_A = 9,
-    Note_As = 10,
-    Note_B = 11
+    Note_C = 1,
+    Note_Cs = 2,
+    Note_D = 3,
+    Note_Ds = 4,
+    Note_E = 5,
+    Note_F = 6,
+    Note_Fs = 7,
+    Note_G = 8,
+    Note_Gs = 9,
+    Note_A = 10,
+    Note_As = 11,
+    Note_B = 12
 } Note_t;
 
 // LOOKUP TABLES **********************************************************************************
