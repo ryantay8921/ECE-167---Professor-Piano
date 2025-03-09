@@ -7,9 +7,24 @@
 #include <BNO055_A.h>
 #include <stdbool.h>
 #include <wav_packet_reader.h>
-#include "../../beep_stereo/beep_stereo_array.h"
 #include <ADC.h>
 #include <Piezo_File.h>
+
+
+#include "../../beep_stereo/beep_stereo_494_array.h"  //B4
+#include "../../beep_stereo/beep_stereo_466_array.h"  //A4/B4
+#include "../../beep_stereo/beep_stereo_440_array.h"  //A4
+#include "../../beep_stereo/beep_stereo_415_array.h"  //G4/A4
+#include "../../beep_stereo/beep_stereo_391_array.h"  //G4
+#include "../../beep_stereo/beep_stereo_370_array.h"  //F4/G4
+#include "../../beep_stereo/beep_stereo_349_array.h"  //F4
+#include "../../beep_stereo/beep_stereo_330_array.h"  //E4
+#include "../../beep_stereo/beep_stereo_311_array.h"  //D4/E4
+#include "../../beep_stereo/beep_stereo_293_array.h"  //D4
+#include "../../beep_stereo/beep_stereo_277_array.h"  //C4/D4
+#include "../../beep_stereo/beep_stereo_261_array.h"  //C4
+
+
 
 // PINOUTS ******************************************************************************
 // #define PIEZO_R_INDEX_PIN ADC_1 // Pin 37 - Piezo Sensor (ADC_1)
@@ -27,13 +42,13 @@
 // #define OCTAVE_TEST
 
 // #define I2S_test
-// #define I2S
+#define I2S
 // #define I2C
 
-#define PIEZO
+// #define PIEZO
 // #define PIEZO_TELEPLOT
 // #define PIEZO_HYSTERESIS
-#define HAPPY_BIRTHDAY
+// #define HAPPY_BIRTHDAY
 // Global Variables *********************************************************************
 
 // **************************************************************************************
@@ -47,23 +62,10 @@ const int16_t wave_amplitude = 2047; // Peak amplitude (half the DAC range)
 const int16_t wave_offset = 2047;    // Offset to center sine wave in [0,4094]
 #endif
 
-void Play_Music(void){
-#ifdef I2C
-    int16_t desired_freq = DESIRED_FREQUENCY;
-    int32_t sample_rate = 480000;
-    int16_t wave_amplitude = 32767;
-    uint16_t wave_size = ((sample_rate / desired_freq + 0.5));
-    int16_t sine_buffer[wave_size];
-    int16_t stereo_buffer[2 * wave_size]; // Stereo buffer (L/R interleaved)
-    // Generate sine wave
-    generate_sine_wave(sine_buffer, WAVE_SIZE, wave_amplitude);
-
-#endif
-
-#ifdef I2S
+void Play_Music(const uint8_t *wavData, uint32_t wavSize){
     I2S_Init();
     WavInfo wavInfo;
-    int err = parseWav(beep_stereo_wav, beep_stereo_wav_len, &wavInfo);
+    int err = parseWav(wavData, wavSize, &wavInfo);
     if (err != 0)
     {
         printf("WAV parse error: %d\n", err);
@@ -88,7 +90,6 @@ void Play_Music(void){
         printf("DMA transmit error, ErrorCode: %lu\n", hi2s1.ErrorCode);
         Error_Handler_2();
     }
-#endif
 }
 
 #define OCTAVE_THRESHOLD_ANGLE 12 // Change this to adjust sensitivity
@@ -177,32 +178,20 @@ int main(void)
     BOARD_Init();
     ADC_Init();
 
-#ifdef I2C
-    // Initialize I2C for MCP4725 DAC communication.
-    if (I2C2_Init() != SUCCESS)
-    {
-        printf("I2C2 Intialization failed\n");
-    }
-    else
-        printf("I2C2 Intialized Success\n");
-    I2C2_ScanBus();
-    uint16_t wave_size = (uint16_t)(sample_rate / DESIRED_FREQUENCY + 0.5);
-    int16_t sine_buffer[wave_size];
-    generate_sine_wave(sine_buffer, wave_size, wave_amplitude);
-    while (1)
-    {
-        for (uint16_t i = 0; i < wave_size; i++)
-        {
-            // The generated sine wave ranges from -wave_amplitude to +wave_amplitude.
-            // Shift it to be in the 0-4094 range.
-            uint16_t dacValue = (uint16_t)(sine_buffer[i] + wave_offset);
-            MCP4725_setVoltage_I2C2(dacValue);
-        }
-    }
-#endif
-
 #ifdef I2S
-    Play_Music();
+    Play_Music(beep_stereo_wav_494, beep_stereo_wav_len_494);  //B4
+    // Play_Music(beep_stereo_wav_466, beep_stereo_wav_len_466);  //A4/B4
+    // Play_Music(beep_stereo_wav_440, beep_stereo_wav_len_440);  //A4
+    // Play_Music(beep_stereo_wav_415, beep_stereo_wav_len_415);  //G4/A4
+    // Play_Music(beep_stereo_wav_391, beep_stereo_wav_len_391);  //G4
+    // Play_Music(beep_stereo_wav_370, beep_stereo_wav_len_370);  //F4/G4
+    // Play_Music(beep_stereo_wav_349, beep_stereo_wav_len_349);  //F4
+    // Play_Music(beep_stereo_wav_330, beep_stereo_wav_len_330);  //E4
+    // Play_Music(beep_stereo_wav_311, beep_stereo_wav_len_311);  //D4/E4
+    // Play_Music(beep_stereo_wav_293, beep_stereo_wav_len_293);  //D4
+    // Play_Music(beep_stereo_wav_277, beep_stereo_wav_len_277);  //C4/D4
+    // Play_Music(beep_stereo_wav_261, beep_stereo_wav_len_261);  //C4
+
     BNO055_Init();
     while (1)
     {
