@@ -123,8 +123,6 @@ void stopVoice(int voiceIndex)
  */
 void fillAudioBuffer(int16_t *pBuffer, int numSamples)
 {
-    static int debugCounter = 0;
-
     for (int i = 0; i < numSamples; i += 2)
     {
         int32_t mix = 0;
@@ -135,13 +133,6 @@ void fillAudioBuffer(int16_t *pBuffer, int numSamples)
             {
                 int idx = (int)voices[v].phase;
 
-                // We'll print a little debug info the first few times.
-                if (debugCounter < 30)
-                {
-                    printf("voice[%d]: active=%d, phase=%.2f, idx=%d, amplitude=%.2f, sine=%d\n",
-                           v, voices[v].active, voices[v].phase, idx, 
-                           voices[v].amplitude, (int)sineTable[idx]);
-                }
 
                 // Grab the sample
                 int16_t sample = sineTable[idx];
@@ -165,14 +156,6 @@ void fillAudioBuffer(int16_t *pBuffer, int numSamples)
         int16_t outSample = (int16_t)mix;
         pBuffer[i]   = outSample;
         pBuffer[i+1] = outSample;
-
-        if (debugCounter < 30)
-        {
-            printf(" pBuffer[%d]=%d, pBuffer[%d]=%d (mix=%ld)\n", i, pBuffer[i],
-                   i+1, pBuffer[i+1], (long)mix);
-        }
-
-        debugCounter++;
     }
 }
 

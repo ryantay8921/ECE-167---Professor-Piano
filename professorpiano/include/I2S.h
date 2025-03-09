@@ -26,7 +26,7 @@ extern I2S_HandleTypeDef hi2s1;
 #define NUM_CHANNELS      2       // stereo
 #define BITS_PER_SAMPLE   16
 #define AUDIO_BUFFER_SIZE 1024    // total 16-bit samples, i.e. 512 stereo frames
-#define NUM_VOICES 4
+#define NUM_VOICES 6
 #define WAVE_TABLE_SIZE 256
 
 extern int16_t sineTable[WAVE_TABLE_SIZE];
