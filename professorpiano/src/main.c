@@ -9,6 +9,7 @@
 #include <wav_packet_reader.h>
 #include <ADC.h>
 #include <Piezo_File.h>
+#include <timers.h>
 
 
 #include "../../beep_stereo/beep_stereo_494_array.h"  //B4
@@ -46,9 +47,15 @@
 // #define I2C
 
 // #define PIEZO
+<<<<<<< HEAD
 // #define PIEZO_TELEPLOT
 // #define PIEZO_HYSTERESIS
 // #define HAPPY_BIRTHDAY
+=======
+// // #define PIEZO_TELEPLOT
+// #define PIEZO_FREEPLAY
+// // #define HAPPY_BIRTHDAY
+>>>>>>> b7b312caea358e7f17f0193bc7f05346b6158a68
 // Global Variables *********************************************************************
 
 // **************************************************************************************
@@ -62,7 +69,25 @@ const int16_t wave_amplitude = 2047; // Peak amplitude (half the DAC range)
 const int16_t wave_offset = 2047;    // Offset to center sine wave in [0,4094]
 #endif
 
+<<<<<<< HEAD
 void Play_Music(const uint8_t *wavData, uint32_t wavSize){
+=======
+void Play_Music(void)
+{
+#ifdef I2C
+    int16_t desired_freq = DESIRED_FREQUENCY;
+    int32_t sample_rate = 480000;
+    int16_t wave_amplitude = 32767;
+    uint16_t wave_size = ((sample_rate / desired_freq + 0.5));
+    int16_t sine_buffer[wave_size];
+    int16_t stereo_buffer[2 * wave_size]; // Stereo buffer (L/R interleaved)
+    // Generate sine wave
+    generate_sine_wave(sine_buffer, WAVE_SIZE, wave_amplitude);
+
+#endif
+
+#ifdef I2S
+>>>>>>> b7b312caea358e7f17f0193bc7f05346b6158a68
     I2S_Init();
     WavInfo wavInfo;
     int err = parseWav(wavData, wavSize, &wavInfo);
@@ -177,6 +202,7 @@ int main(void)
 {
     BOARD_Init();
     ADC_Init();
+    TIMER_Init();
 
 #ifdef I2S
     Play_Music(beep_stereo_wav_494, beep_stereo_wav_len_494);  //B4
@@ -241,14 +267,15 @@ int main(void)
 
     while (1)
     {
-       // Read all fingers
-       uint16_t Piezo_Read_Index[5] = {
-           ADC_Read(PIEZO_R_THUMB_PIN),
-           ADC_Read(PIEZO_R_INDEX_PIN),
-           ADC_Read(PIEZO_R_MIDDLE_PIN),
-           ADC_Read(PIEZO_R_RING_PIN),
-           ADC_Read(PIEZO_R_PINKY_PIN)
-       };
+        uint32_t currentTime = TIMERS_GetMilliSeconds();
+
+        // Read all fingers
+        uint16_t Piezo_Read_Index[5] = {
+            ADC_Read(PIEZO_R_THUMB_PIN),
+            ADC_Read(PIEZO_R_INDEX_PIN),
+            ADC_Read(PIEZO_R_MIDDLE_PIN),
+            ADC_Read(PIEZO_R_RING_PIN),
+            ADC_Read(PIEZO_R_PINKY_PIN)};
 
 #ifdef PIEZO_FREEPLAY
         // PiezoMovingPeakDetector(Piezo_Read_Index);
@@ -256,7 +283,7 @@ int main(void)
         // Process all fingers
         for (int i = 0; i < 5; i++)
         {
-            uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i);
+            uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i, currentTime);
         }
 #endif // PIEZO_FREEPLAY
 

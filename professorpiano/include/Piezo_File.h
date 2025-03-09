@@ -29,13 +29,19 @@ Alternatively, I might just use a function for the song instead of a state machi
 #include <stdio.h>
 #include <stdlib.h>
 #include <ADC.h>
+#include <string.h>
+#include <timers.h>
 
 // DEFINE TESTS ***********************************************************************************
-// #define HAPPY_BIRTHDAY_STATES
-// #define HAPPY_BIRTHDAY_FUNCTION
+#define PIEZO
+// #define PIEZO_TELEPLOT
+#define PIEZO_FREEPLAY
+// #define HAPPY_BIRTHDAY
+
+#define PRINT_FLAG 1
 
 // DEFINES ****************************************************************************************
-#define Index_WhiteKey 80
+#define Index_WhiteKey 60
 #define Index_BlackKey 30
 
 #define Middle_WhiteKey 120
@@ -94,11 +100,50 @@ typedef enum
 extern const char *HAPPY_BIRTHDAY[];
 extern const Note_t NOTE_MAP[5][2];
 // FUNCTION PROTOTYPES ****************************************************************************
-uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger);
-int WhiteOrBlackKey(int PiezoPeak, Finger_t finger);
-Finger_t WhatFinger(uint16_t adcPin);
 
-int GetNoteFromFinger(int Finger, int SharpFlat);
+/* 
+    Author: Cole Schreiner
+    Function: PiezoMovingPeakDetector
+    Description: 
+        This function will take in the Piezo reading and the finger that is being pressed.
+        It will then determine if the finger is pressing a white or black key.
+        If the finger is not pressing a key, it will return 0.
+*/
+uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t currentTime);
+
+/* 
+    Author: Cole Schreiner
+    Function: WhiteOrBlackKey
+    Description: 
+        This function will take in the Piezo reading and the finger that is being pressed.
+        It will then determine if the finger is pressing a white or black key.
+        If the finger is not pressing a key, it will return -1.
+*/
+int WhiteOrBlackKey(int PiezoPeak, Finger_t finger);
+
+/* 
+    Author: Cole Schreiner
+    Function: Happy_Birthday
+    Description: 
+        This function will teach the user how to play Happy Birthday.
+        It will say what note to play and what finger to use.
+        It will then wait for the user to play the note.
+        If the user plays the correct note, it will move to the next note.
+        If the user plays the wrong note, it will say "Try again" and wait to move on.
+*/
 int Happy_Birthday();
+
+/* 
+    Author: Cole Schreiner
+    Function: Check_BiologicalError
+    Description: 
+        This function will check if the ring finger and pinky were pressed within the time window.
+        If they were, it will prioritize the pinky.
+        This is because most humans (including myself) are unable to curl their pinky without also curling their ring finger.
+        This function will help ignore the ring finger when the pinky is pressed.
+        Prioritize Pinky
+        ***** Might be unnecessary and i can just fix with hardware *****
+*/
+int Check_BiologicalError(uint32_t currentTime);
 
 // ************************************************************************************************
