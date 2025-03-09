@@ -4,14 +4,33 @@ import struct
 
 # Parameters for WAV file generation
 samplerate = 48000     # 48 kHz sample rate
-duration_s = 0.025      # 0.25 seconds
+duration_s = 0.5     # 0.025 seconds
 num_frames = int(samplerate * duration_s)
-# freq = 261.26           # 440 Hz, "A4" tone
-freq = 440           # 440 Hz, "A4" tone
+# 
+freq = 494           # B4
+# freq = 466      	   # A4/B4
+# freq = 440           # A4
+# freq = 415           # G4/A4
+# freq = 391           # G4
+# freq = 370           # F4/G4
+# freq = 349           # F4
+# freq = 330           # E4
+# freq = 311           # D4/E4
+# freq = 293           # D4
+# freq = 277           # C4/D4
+# freq = 261           # C4
+
 amplitude = 0.1        # amplitude scale [0..1]
 
-# Generate the WAV file (beep_stereo.wav)
-with wave.open("beep_stereo.wav", 'wb') as wf:
+# Convert freq to a string without the decimal point, for filenames:
+freq_str = str(freq).replace('.', '_')
+
+# Construct filenames that include frequency:
+wav_file_name = f"beep_stereo_{freq_str}.wav"
+header_file_name = f"beep_stereo_{freq_str}_array.h"
+
+# --- Generate the WAV file ---
+with wave.open(wav_file_name, 'wb') as wf:
     wf.setnchannels(2)       # stereo
     wf.setsampwidth(2)       # 16 bits per sample
     wf.setframerate(samplerate)
@@ -24,15 +43,15 @@ with wave.open("beep_stereo.wav", 'wb') as wf:
         data = struct.pack('<hh', val_int, val_int)
         wf.writeframesraw(data)
 
-# --- 1. Convert the entire WAV file into a C array and save to file ---
+# --- Convert the entire WAV file into a C array and save to file ---
 
-# Read the complete WAV file
-with open("beep_stereo.wav", "rb") as f:
+# Read the generated WAV file
+with open(wav_file_name, "rb") as f:
     wav_data = f.read()
 
 # Prepare the C array for the full WAV file
 output_lines_full = []
-output_lines_full.append("const uint8_t beep_stereo_wav[] = {")
+output_lines_full.append(f"const uint8_t beep_stereo_wav_{freq_str}[] = {{")
 line_length = 12
 line = "   "
 for i, b in enumerate(wav_data):
@@ -43,14 +62,13 @@ for i, b in enumerate(wav_data):
 if line.strip():
     output_lines_full.append(line)
 output_lines_full.append("};")
-output_lines_full.append(f"const uint32_t beep_stereo_wav_len = {len(wav_data)};")
+output_lines_full.append(f"const uint32_t beep_stereo_wav_len_{freq_str} = {len(wav_data)};")
 output_str_full = "\n".join(output_lines_full)
 
-# Write the full array to a text file
-with open("beep_stereo_array.h", "w") as outfile:
+# Write the full array to a header file
+with open(header_file_name, "w") as outfile:
     outfile.write(output_str_full)
 
-
-# Optionally, print the outputs to the console
-print("Full WAV array saved to beep_stereo_array.txt")
-print("PCM data array saved to _array_data.txt")
+# Optionally, print to the console to confirm
+print(f"WAV file saved to: {wav_file_name}")
+print(f"Array header saved to: {header_file_name}")
