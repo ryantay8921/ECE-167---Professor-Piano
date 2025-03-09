@@ -41,21 +41,23 @@ Alternatively, I might just use a function for the song instead of a state machi
 // #define Index_BlackKey 60
 
 #define PEAK_WINDOW 10
+#define PRIORITY_TIME_WINDOW 50
 // GLOBAL VARIABLES ***** **************************************************************************
-volatile uint16_t adcBuffer[PEAK_WINDOW] = {0}; // Circular buffer for peak detection
-volatile uint16_t adcBufferIndex = 0;           // Index for circular buffer
-volatile uint16_t PiezoPeak = 0;                // Current peak value for peak detection or moving average
+// volatile uint16_t adcBuffer[PEAK_WINDOW] = {0}; // Circular buffer for peak detection
+// volatile uint16_t adcBufferIndex = 0;           // Index for circular buffer
+volatile uint16_t PiezoPeak = 0;        // Current peak value for peak detection or moving average
+static uint32_t lastPressTime[5] = {UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX}; // Last press time for each finger
 // TYPEDEFS ***************************************************************************************
 
 // LOOKUP TABLES **********************************************************************************
 const Note_t NOTE_MAP[5][2] =
     {
         /* WHITE_KEY  BLACK_KEY      FINGER */
-        {Note_C, Note_Cs}, /* Thumb */
-        {Note_D, Note_Ds}, /* Index */
-        {Note_E, Note_F},  /* Middle */
-        {Note_Fs, Note_G}, /* Ring */
-        {Note_Gs, Note_A}  /* Pinky */
+        {Note_C, Note_Cs},       /* Thumb */
+        {Note_D, Note_Ds},       /* Index */
+        {Note_E /* , Note_F */}, /* Middle */
+        {Note_F, Note_Fs},       /* Ring */
+        {Note_G, Note_Gs},       /* Pinky */
 };
 
 const char *HAPPY_BIRTHDAY[] = {
@@ -84,6 +86,39 @@ const char *HAPPY_BIRTHDAY[] = {
     "D",
     "C"};
 
+const char *GetNoteString(Note_t note)
+{
+    switch (note)
+    {
+    case Note_C:
+        return "C";
+    case Note_Cs:
+        return "C#";
+    case Note_D:
+        return "D";
+    case Note_Ds:
+        return "D#";
+    case Note_E:
+        return "E";
+    case Note_F:
+        return "F";
+    case Note_Fs:
+        return "F#";
+    case Note_G:
+        return "G";
+    case Note_Gs:
+        return "G#";
+    case Note_A:
+        return "A";
+    case Note_As:
+        return "A#";
+    case Note_B:
+        return "B";
+    default:
+        return "Unknown";
+    }
+}
+
 /*
 const char *Fingers[] = {
     "Thumb",
@@ -109,7 +144,21 @@ const char *PianoKeys[] = {
 */
 
 // ************************************************************************************************
-uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger)
+
+int Check_BiologicalError(uint32_t currentTime)
+{
+    // Check if the ring finger and pinky were pressed within the time window
+    if (lastPressTime[Ring] != UINT32_MAX && lastPressTime[Pinky] != UINT32_MAX && // Ensure timestamps are initialized
+        (currentTime - lastPressTime[Ring]) <= PRIORITY_TIME_WINDOW &&
+        (currentTime - lastPressTime[Pinky]) <= PRIORITY_TIME_WINDOW)
+    {
+        return 1; // Prioritize pinky
+    }
+    return 0; // No prioritization needed
+}
+
+
+uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t currentTime)
 {
     // Use arrays to track state for each finger
     static uint16_t lastAdcValue[5] = {0};
@@ -130,16 +179,31 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger)
         isRising[finger] = 0;
         lastAdcValue[finger] = Piezo_Read;
 
+        // Update last press time for this finger
+        lastPressTime[finger] = currentTime;
+
+        // Check if I need to ignore the ring finger
+        if (Check_BiologicalError(currentTime) && (finger == Ring))
+        {
+            // // Ignore the ring finger
+            // if (PRINT_FLAG)
+            // {
+            //     printf("Ignoring Ring Finger due to biological error\n");
+            // }
+            return 0;
+        }
+
         // Process the peak right away
         KeyType_t keyType = WhiteOrBlackKey(finalPeak, finger);
         if ((keyType == 0) || (keyType == 1))
-        { // -1 could indicate "no valid press"
-            Note_t note = NOTE_MAP[finger][keyType];
-            printf("%s Key Pressed on %d finger (Peak: %d, Note: %d)\n",
-                   keyType == WHITE_KEY ? "White" : "Black",
-                   finger, finalPeak, note);
-
-            // Additional processing or return a struct with all info
+        {
+            const char *note = GetNoteString(NOTE_MAP[finger][keyType]);
+            if (PRINT_FLAG)
+            {
+                printf("%s Key Pressed on %d finger (Peak: %d, Note: %s)\n",
+                       keyType == WHITE_KEY ? "White" : "Black",
+                       finger, finalPeak, note);
+            }
         }
 
         return finalPeak;
@@ -148,6 +212,7 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger)
     lastAdcValue[finger] = Piezo_Read;
     return 0;
 }
+
 
 int WhiteOrBlackKey(int PiezoPeak, Finger_t finger)
 {
@@ -171,6 +236,7 @@ int WhiteOrBlackKey(int PiezoPeak, Finger_t finger)
     }
 }
 
+
 int Happy_Birthday()
 {
     const int Song_Length = sizeof(HAPPY_BIRTHDAY) / sizeof(HAPPY_BIRTHDAY[0]);
@@ -185,6 +251,7 @@ int Happy_Birthday()
         int correct_note_played = 0;
         while (!correct_note_played)
         {
+            uint32_t currentTime = TIMERS_GetMilliSeconds();
             // Read all fingers
             uint16_t Piezo_Read_Index[5] =
                 {
@@ -197,18 +264,17 @@ int Happy_Birthday()
             // Process all fingers
             for (int i = 0; i < 5; i++)
             {
-                uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i);
+                uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i, currentTime);
                 if (peak > 0)
                 {
                     // Check if the played note matches the expected note
                     KeyType_t keyType = WhiteOrBlackKey(peak, (Finger_t)i);
                     if ((keyType == 0) || (keyType == 1))
                     {
-                        Note_t played_note = NOTE_MAP[i][keyType];
-                        if (played_note == expected_note)
+                        const char *played_note = GetNoteString(NOTE_MAP[i][keyType]);
+                        if (strcmp(played_note, expected_note) == 0)
                         {
                             correct_note_played = 1;
-                            break;
                         }
                         else
                         {

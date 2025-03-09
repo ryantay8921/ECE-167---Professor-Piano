@@ -10,6 +10,7 @@
 #include "../../beep_stereo/beep_stereo_array.h"
 #include <ADC.h>
 #include <Piezo_File.h>
+#include <timers.h>
 
 // PINOUTS ******************************************************************************
 // #define PIEZO_R_INDEX_PIN ADC_1 // Pin 37 - Piezo Sensor (ADC_1)
@@ -30,10 +31,10 @@
 // #define I2S
 // #define I2C
 
-#define PIEZO
-// #define PIEZO_TELEPLOT
-// #define PIEZO_HYSTERESIS
-#define HAPPY_BIRTHDAY
+// #define PIEZO
+// // #define PIEZO_TELEPLOT
+// #define PIEZO_FREEPLAY
+// // #define HAPPY_BIRTHDAY
 // Global Variables *********************************************************************
 
 // **************************************************************************************
@@ -47,7 +48,8 @@ const int16_t wave_amplitude = 2047; // Peak amplitude (half the DAC range)
 const int16_t wave_offset = 2047;    // Offset to center sine wave in [0,4094]
 #endif
 
-void Play_Music(void){
+void Play_Music(void)
+{
 #ifdef I2C
     int16_t desired_freq = DESIRED_FREQUENCY;
     int32_t sample_rate = 480000;
@@ -176,6 +178,7 @@ int main(void)
 {
     BOARD_Init();
     ADC_Init();
+    TIMER_Init();
 
 #ifdef I2C
     // Initialize I2C for MCP4725 DAC communication.
@@ -252,14 +255,15 @@ int main(void)
 
     while (1)
     {
-       // Read all fingers
-       uint16_t Piezo_Read_Index[5] = {
-           ADC_Read(PIEZO_R_THUMB_PIN),
-           ADC_Read(PIEZO_R_INDEX_PIN),
-           ADC_Read(PIEZO_R_MIDDLE_PIN),
-           ADC_Read(PIEZO_R_RING_PIN),
-           ADC_Read(PIEZO_R_PINKY_PIN)
-       };
+        uint32_t currentTime = TIMERS_GetMilliSeconds();
+
+        // Read all fingers
+        uint16_t Piezo_Read_Index[5] = {
+            ADC_Read(PIEZO_R_THUMB_PIN),
+            ADC_Read(PIEZO_R_INDEX_PIN),
+            ADC_Read(PIEZO_R_MIDDLE_PIN),
+            ADC_Read(PIEZO_R_RING_PIN),
+            ADC_Read(PIEZO_R_PINKY_PIN)};
 
 #ifdef PIEZO_FREEPLAY
         // PiezoMovingPeakDetector(Piezo_Read_Index);
@@ -267,7 +271,7 @@ int main(void)
         // Process all fingers
         for (int i = 0; i < 5; i++)
         {
-            uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i);
+            uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i, currentTime);
         }
 #endif // PIEZO_FREEPLAY
 
