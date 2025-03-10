@@ -12,7 +12,7 @@
 
  #include <stdio.h>
  #include <I2C.h>
- #include <BNO055.h> 
+ #include <BNO055_A.h> 
  #include <timers.h>
  #include <Board.h>
  
@@ -257,7 +257,7 @@
   */
  int8_t BNO055_Init(void)
  {
-     BOARD_Init(); // Initialize board and printf functionality.
+    I2C_ScanBus();
      TIMER_Init(); // Initialize timer module for delay functions.
      if (I2C_Init() != SUCCESS)
      {
