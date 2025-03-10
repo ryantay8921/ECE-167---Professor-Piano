@@ -42,10 +42,13 @@ extern Voice_t voices[NUM_VOICES];
 
 // Function prototypes.
 void I2S_Init(void);
-void HAL_I2S_MspInit(I2S_HandleTypeDef *hi2s);
 void InitSineTable(void);
 void startVoice(int voiceIndex, float freq, float amplitude);
 void stopVoice(int voiceIndex);
+
+
+
+void HAL_I2S_MspInit(I2S_HandleTypeDef *hi2s);
 void fillAudioBuffer(int16_t *pBuffer, int numSamples);
 void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s);
 void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s);

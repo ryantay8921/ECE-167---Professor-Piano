@@ -133,31 +133,17 @@ int main(void)
     TIMER_Init();
     I2S_Init();
     BNO055_Init();
-#ifdef I2S
     InitSineTable();
-    startVoice(0, 500.0f, 0.5f);
     if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t*)i2sTxBuffer, AUDIO_BUFFER_SIZE) != HAL_OK)
     {
         Error_Handler();
     }
+#ifdef I2S
+    startVoice(0, 261.6f, 0.3f);
+    startVoice(1, 329.6f, 0.3f);
+    startVoice(2, 392.0f, 0.3f);
     while (1)
     {
-        // Read gyroscope values
-        float rawX = (BNO055_ReadGyroX() - 18.19) / 2.98;
-        float rawY = (BNO055_ReadGyroY()) / 2.98;
-        float rawZ = (BNO055_ReadGyroZ() - 9.52) / 8.4;
-
-        float filteredZ = trapezoidal_average(gyroZ_samples, rawZ) - DRIFT_CORRECTIONZ * (HAL_GetTick());
-        angleZ += ((filteredZ + prevZ) * 0.5 * DT);
-        prevZ = filteredZ;
-
-        // Read accelerometer values
-        float Scaled_X = (float)BNO055_ReadAccelX() / 900.0;
-
-        // Call the function to check for octave changes
-        updateOctave(300 * angleZ, Scaled_X);
-
-        HAL_Delay(100); // Adjust delay to prevent excessive octave changes
     }
 #endif
 
