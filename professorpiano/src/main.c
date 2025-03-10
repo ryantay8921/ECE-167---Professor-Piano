@@ -40,11 +40,12 @@ int16_t stereo_buffer[2 * WAVE_SIZE]; // Stereo buffer (L/R interleaved)
 //         phase += phaseInc;
 //     }
 // }
-#define OCTAVE_THRESHOLD_ANGLE 12  // Change this to adjust sensitivity
-#define OCTAVE_THRESHOLD_ACCEL .4 // Adjust based on real-world testing
+#define OCTAVE_THRESHOLD_GYRO 90  // Change this to adjust sensitivity
+#define OCTAVE_THRESHOLD_ACCEL 800 // Adjust based on real-world testing
 #define DRIFT_CORRECTIONZ 0.00001  // Small drift correction
 #define DRIFT_CORRECTIONX 0.0001  // Small drift correction
 #define DRIFT_CORRECTIONY 0.00001 // Small drift correction
+#define KEY_THRESHOLD_GYRO 20
 
 #define SAMPLE_SIZE 10            // Reduced sample size for faster response
 #define DT 0.00001                // Time step in seconds
@@ -72,52 +73,45 @@ float trapezoidal_average(float *samples, float new_value)
     return avg;
 }
 
-int currentOctave = 4; // Start in middle octave
+int currentOctave = 2; // Start in middle octave
 
-#define OCTAVE_CHANGE_COOLDOWN 500 // Cooldown in milliseconds
-#define OCTAVE_HYSTERESIS 5        // Prevents small oscillations from triggering changes
+#define OCTAVE_CHANGE_COOLDOWN 300 // Cooldown in milliseconds
+#define OCTAVE_HYSTERESIS 50        // Prevents small oscillations from triggering changes
 
 int lastOctaveChangeTime = 0; // Store last change timestamp
 
-void updateOctave(float angleZ, float accelX)
+void updateOctave(float gyroX, float accelX)
 {
     uint32_t currentTime = HAL_GetTick();
+    bool moveRight = (gyroX > OCTAVE_THRESHOLD_GYRO) || (accelX > OCTAVE_THRESHOLD_ACCEL);
+    bool moveLeft = (gyroX < -OCTAVE_THRESHOLD_GYRO) || (accelX < -OCTAVE_THRESHOLD_ACCEL);
 
-    // Hysteresis: Only update if change is large enough
-    bool moveRight = (angleZ > OCTAVE_THRESHOLD_ANGLE + OCTAVE_HYSTERESIS) || (accelX > OCTAVE_THRESHOLD_ACCEL + 0.1);
-    bool moveLeft = (angleZ < -OCTAVE_THRESHOLD_ANGLE - OCTAVE_HYSTERESIS) || (accelX < -OCTAVE_THRESHOLD_ACCEL - 0.1);
-
-    // Check cooldown timer
     if (currentTime - lastOctaveChangeTime > OCTAVE_CHANGE_COOLDOWN)
     {
         if (moveRight && !moveLeft)
         {
-            if (currentOctave < 7)  // Prevent going above 7
+            if (currentOctave < 3)
             {
                 currentOctave++;
                 printf("Octave Up! Current Octave: %d\n", currentOctave);
-                lastOctaveChangeTime = currentTime; // Reset cooldown
+                lastOctaveChangeTime = currentTime;
             }
-            else
-            {
-                printf("Already at highest octave (7)\n");
-            }
+ 
         }
         else if (moveLeft && !moveRight)
         {
-            if (currentOctave > 1)  // Prevent going below 1
+            if (currentOctave > 1)
             {
                 currentOctave--;
                 printf("Octave Down! Current Octave: %d\n", currentOctave);
-                lastOctaveChangeTime = currentTime; // Reset cooldown
+                lastOctaveChangeTime = currentTime;
             }
-            else
-            {
-                printf("Already at lowest octave (1)\n");
-            }
+ 
         }
     }
 }
+
+
 
 
 int main(void){
@@ -161,22 +155,25 @@ int main(void){
 #ifdef OCTAVE_TEST
 while (TRUE)
 {
-    // Read gyroscope values
-    float rawX = (BNO055_ReadGyroX() - 18.19) / 2.98;
-    float rawY = (BNO055_ReadGyroY()) / 2.98;
-    float rawZ = (BNO055_ReadGyroZ() - 9.52) / 8.4;
+    while (TRUE)
+    {
+        float rawX = (BNO055_ReadGyroX() - 18.19) / 2.98;
+        float rawZ = (BNO055_ReadGyroZ() - 9.52) / 8.4;
+        float rawAccelX = BNO055_ReadAccelX();
 
-    float filteredZ = trapezoidal_average(gyroZ_samples, rawZ) - DRIFT_CORRECTIONZ * (HAL_GetTick());
-    angleZ += ((filteredZ + prevZ) * 0.5 * DT);
-    prevZ = filteredZ;
+        float filteredX = trapezoidal_average(gyroX_samples, rawX) - DRIFT_CORRECTIONX * (HAL_GetTick());
+        float filteredZ = trapezoidal_average(gyroZ_samples, rawZ) - DRIFT_CORRECTIONZ * (HAL_GetTick());
 
-    // Read accelerometer values
-    float Scaled_X = (float)BNO055_ReadAccelX() / 900.0;
+        angleX += ((filteredX + prevX) * 0.5 * DT);
+        angleZ += ((filteredZ + prevZ) * 0.5 * DT);
 
-    // Call the function to check for octave changes
-    updateOctave(300 * angleZ, Scaled_X);
+        prevX = filteredX;
+        prevZ = filteredZ;
 
-    HAL_Delay(100); // Adjust delay to prevent excessive octave changes
+        updateOctave(angleX, rawAccelX);
+
+    }
 }
+  //  HAL_Delay(100); // Adjust delay to prevent excessive octave changes
 #endif // OCTAVE_TEST
 }
