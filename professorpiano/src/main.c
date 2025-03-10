@@ -33,9 +33,9 @@
 // #define I2C
 
 #define PIEZO
-// // #define PIEZO_TELEPLOT
-#define PIEZO_FREEPLAY
-// // #define HAPPY_BIRTHDAY
+// #define PIEZO_TELEPLOT
+// #define PIEZO_FREEPLAY
+#define HAPPY_BIRTHDAY
 
 // Global Variables *********************************************************************
 
@@ -43,7 +43,7 @@
 
 // #ifdef OCTAVE_TEST
 
-#define OCTAVE_THRESHOLD_GYRO 90  // Change this to adjust sensitivity
+#define OCTAVE_THRESHOLD_GYRO 90   // Change this to adjust sensitivity
 #define OCTAVE_THRESHOLD_ACCEL 800 // Adjust based on real-world testing
 #define DRIFT_CORRECTIONZ 0.00001  // Small drift correction
 
@@ -83,7 +83,7 @@ float trapezoidal_average(float *samples, float new_value)
 int currentOctave = 2; // Start in middle octave
 
 #define OCTAVE_CHANGE_COOLDOWN 300 // Cooldown in milliseconds
-#define OCTAVE_HYSTERESIS 50        // Prevents small oscillations from triggering changes
+#define OCTAVE_HYSTERESIS 50       // Prevents small oscillations from triggering changes
 
 int lastOctaveChangeTime = 0; // Store last change timestamp
 
@@ -103,7 +103,6 @@ void updateOctave(float gyroX, float accelX)
                 printf("Octave Up! Current Octave: %d\n", currentOctave);
                 lastOctaveChangeTime = currentTime;
             }
- 
         }
         else if (moveLeft && !moveRight)
         {
@@ -113,12 +112,12 @@ void updateOctave(float gyroX, float accelX)
                 printf("Octave Down! Current Octave: %d\n", currentOctave);
                 lastOctaveChangeTime = currentTime;
             }
- 
         }
     }
 }
 // #endif // OCTAVE_TEST
 
+#ifndef EXCLUDE_MAIN
 int main(void)
 {
     BOARD_Init_2();
@@ -127,7 +126,7 @@ int main(void)
     I2S_Init();
     BNO055_Init_A();
     InitSineTable();
-    if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t*)i2sTxBuffer, AUDIO_BUFFER_SIZE) != HAL_OK)
+    if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)i2sTxBuffer, AUDIO_BUFFER_SIZE) != HAL_OK)
     {
         Error_Handler_3();
     }
@@ -220,3 +219,4 @@ int main(void)
     }
 #endif // PIEZO
 }
+#endif // EXCLUDE_MAIN

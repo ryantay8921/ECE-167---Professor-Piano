@@ -31,6 +31,7 @@ Alternatively, I might just use a function for the song instead of a state machi
 #include <stdio.h>
 #include <stdlib.h>
 #include <Piezo_File.h>
+#include "Board.h"
 
 // DEFINE TESTS ***********************************************************************************
 #define HAPPY_BIRTHDAY_STATES
@@ -223,6 +224,7 @@ int WhiteOrBlackKey(int PiezoPeak, Finger_t finger)
     }
 }
 
+#ifndef PIEZO_FREEPLAY
 int Happy_Birthday()
 {
 #ifdef HAPPY_BIRTHDAY_SONG
@@ -285,6 +287,57 @@ int Happy_Birthday()
     printf("Congratulations! You played the entire song!\n");
     return 0;
 }
+#endif // PIEZO_FREEPLAY
+
+#ifdef EXCLUDE_MAIN
+int main(void)
+{
+    BOARD_Init();
+    ADC_Init();
+    TIMER_Init();
+#ifdef PIEZO
+    // int i = 0;
+
+    while (1)
+    {
+        uint32_t currentTime = TIMERS_GetMilliSeconds();
+
+        // Read all fingers
+        uint16_t Piezo_Read_Index[5] = {
+            ADC_Read(PIEZO_R_THUMB_PIN),
+            ADC_Read(PIEZO_R_INDEX_PIN),
+            ADC_Read(PIEZO_R_MIDDLE_PIN),
+            ADC_Read(PIEZO_R_RING_PIN),
+            ADC_Read(PIEZO_R_PINKY_PIN)};
+
+#ifdef PIEZO_FREEPLAY
+        // PiezoMovingPeakDetector(Piezo_Read_Index);
+
+        // Process all fingers
+        for (int i = 0; i < 5; i++)
+        {
+            uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i, currentTime);
+        }
+#endif // PIEZO_FREEPLAY
+
+#ifdef PIEZO_TELEPLOT
+        printf(">Thumb:%d\n", Piezo_Read_Thumb);
+        printf(">Index:%d\n", Piezo_Read_Index);
+        printf(">Middle:%d\n", Piezo_Read_Middle);
+        printf(">Ring:%d\n", Piezo_Read_Ring);
+        printf(">Pinky:%d\n", Piezo_Read_Pinky);
+#endif // PIEZO_TELEPLOT
+
+#ifndef PIEZO_FREEPLAY
+        Happy_Birthday();
+#endif // PIEZO_FREEPLAY
+
+        // HAL_Delay(20);
+        // i++;
+    }
+#endif // PIEZO
+}
+#endif // EXCLUDE_MAIN
 
 /*
 int main(void)
