@@ -56,6 +56,6 @@ void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s);
  * 
  * Enter a state of blinking the status LED on-board the Nucleo, indefinitely.
  */
-void Error_Handler_2(void);
+void Error_Handler_3(void);
 
 #endif // I2S_H

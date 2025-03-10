@@ -6,20 +6,20 @@
  * development kit (with an 8 MHz HSE).
  */
 
- #include <Board.h>
+ #include <Board_2.h>
  #include <leds.h>
  #include <stdio.h>
  
  /*  PROTOTYPES  */
- static int8_t  Nucleo_ConfigSysClk(void);
- static int8_t  Nucleo_ConfigClks(void);
- static int8_t  Nucleo_ConfigPins(void);
- static int8_t  Nucleo_Init(void);
- static int8_t  Serial_ConfigPins(void);
+ static int8_t  Nucleo_ConfigSysClk_2(void);
+ static int8_t  Nucleo_ConfigClks_2(void);
+ static int8_t  Nucleo_ConfigPins_2(void);
+ static int8_t  Nucleo_Init_2(void);
+ static int8_t  Serial_ConfigPins_2(void);
  //  -- Removed the custom Serial_BRRCalculator, let HAL do it --
- static int8_t  Serial_Begin(void);
- static int8_t  Serial_Init(void);
- void           Error_Handler(void);
+ static int8_t  Serial_Begin_2(void);
+ static int8_t  Serial_Init_2(void);
+ void           Error_Handler_2(void);
  
  /*  MODULE-LEVEL DEFINITIONS, MACROS  */
  static uint8_t initStatus = FALSE;
@@ -28,8 +28,8 @@
  UART_HandleTypeDef huart2;
  
  #ifdef __GNUC__
-  #define PUTCHAR_PROTOTYPE int __io_putchar(int ch)
-  #define GETCHAR_PROTOTYPE int __io_getchar(void)
+  #define PUTCHAR_PROTOTYPE int __io_putchar_2(int ch)
+  #define GETCHAR_PROTOTYPE int __io_getchar_2(void)
  #else
   #define PUTCHAR_PROTOTYPE int fputc(int ch, FILE *f)
   #define GETCHAR_PROTOTYPE int fgetc(FILE *f)
@@ -71,7 +71,7 @@
   *
   * @return (int8_t) [SUCCESS, ERROR]
   */
- static int8_t Nucleo_ConfigSysClk(void)
+ static int8_t Nucleo_ConfigSysClk_2(void)
  {
      RCC_OscInitTypeDef       RCC_OscInitStruct    = {0};
      RCC_ClkInitTypeDef       RCC_ClkInitStruct    = {0};
@@ -92,7 +92,7 @@
      RCC_OscInitStruct.PLL.PLLQ            = 4;             // If needed for USB=48MHz
  
      if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK) {
-         Error_Handler();
+         Error_Handler_2();
      }
  
      // 2) Select PLL as the system clock source and configure bus clocks
@@ -107,7 +107,7 @@
      RCC_ClkInitStruct.APB2CLKDivider   = RCC_HCLK_DIV1;    // 48MHz
  
      if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_1) != HAL_OK) {
-         Error_Handler();
+         Error_Handler_2();
      }
  
      // 3) If needed, configure I2S or other peripheral clocks
@@ -116,7 +116,7 @@
      PeriphClkInitStruct.PLLI2S.PLLI2SN       = 197;  //197 for 48.1mhz, 181 for 44.1 Mhz
      PeriphClkInitStruct.PLLI2S.PLLI2SR       = 4;
      if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInitStruct) != HAL_OK) {
-         Error_Handler();
+         Error_Handler_2();
      }
  
      // (Optional) route HSE or SYSCLK to MCO pin for debugging
@@ -130,9 +130,9 @@
   * 
   * @return (int8_t) [SUCCESS, ERROR]
   */
- static int8_t Nucleo_ConfigClks(void)
+ static int8_t Nucleo_ConfigClks_2(void)
  {
-     Nucleo_ConfigSysClk();
+     Nucleo_ConfigSysClk_2();
  
      // Enable GPIO bank clocks (redundant calls are harmless).
      __HAL_RCC_GPIOC_CLK_ENABLE();
@@ -149,7 +149,7 @@
  /**
   * Configure pins for use with serial communications on UART2 (PA2, PA3).
   */
- static int8_t Serial_ConfigPins(void)
+ static int8_t Serial_ConfigPins_2(void)
  {
      GPIO_InitTypeDef GPIO_InitStruct = {0};
  
@@ -166,7 +166,7 @@
  /**
   * Open the serial connection (UART2) at 115200 baud.
   */
- static int8_t Serial_Begin(void)
+ static int8_t Serial_Begin_2(void)
  {
      huart2.Instance          = USART2;
      huart2.Init.BaudRate     = SERIAL_BAUDRATE; // 115200
@@ -178,7 +178,7 @@
      huart2.Init.OverSampling = UART_OVERSAMPLING_16;
  
      if (HAL_UART_Init(&huart2) != HAL_OK) {
-         Error_Handler();
+         Error_Handler_2();
      }
      return SUCCESS;
  }
@@ -186,10 +186,10 @@
  /**
   * Complete the serial initialization steps.
   */
- static int8_t Serial_Init(void)
+ static int8_t Serial_Init_2(void)
  {
-     Serial_ConfigPins();
-     Serial_Begin();
+     Serial_ConfigPins_2();
+     Serial_Begin_2();
      return SUCCESS;
  }
  
@@ -201,7 +201,7 @@
   *
   * @return (int8_t) [SUCCESS, ERROR]
   */
- static int8_t Nucleo_ConfigPins(void)
+ static int8_t Nucleo_ConfigPins_2(void)
  {
      GPIO_InitTypeDef GPIO_InitStruct = {0};
  
@@ -225,10 +225,10 @@
   *
   * @return (int8_t) [SUCCESS, ERROR]
   */
- static int8_t Nucleo_Init(void)
+ static int8_t Nucleo_Init_2(void)
  {
-     Nucleo_ConfigClks();
-     Nucleo_ConfigPins();
+     Nucleo_ConfigClks_2();
+     Nucleo_ConfigPins_2();
  
      // Turn LED off initially
      HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET);
@@ -247,17 +247,17 @@
   *
   * @return (int8_t) [SUCCESS, ERROR]
   */
- int8_t BOARD_Init(void)
+ int8_t BOARD_Init_2(void)
  {
      if (initStatus == FALSE)
      {
          HAL_Init();
  
-         if (Nucleo_Init() == ERROR)
+         if (Nucleo_Init_2() == ERROR)
          {
              return ERROR;
          }
-         if (Serial_Init() == ERROR)
+         if (Serial_Init_2() == ERROR)
          {
              return ERROR;
          }
@@ -282,7 +282,7 @@
   *
   * @return initStatus (int8_t) [TRUE, FALSE]
   */
- int8_t BOARD_End(void)
+ int8_t BOARD_End_2(void)
  {
      initStatus = FALSE;
      // Kill all interrupts for a "clean" shutdown (optional).
@@ -295,7 +295,7 @@
   * Error_Handler
   * Blink the onboard LED forever to indicate something went wrong.
   */
- void Error_Handler(void)
+ void Error_Handler_2(void)
  {
      __disable_irq();
      static int halfBlinkPeriod = 500000;

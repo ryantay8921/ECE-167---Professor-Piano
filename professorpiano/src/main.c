@@ -1,7 +1,7 @@
 #include "stm32f4xx_hal.h"
-#include "Board.h"
+#include "Board_2.h"
 #include "I2S.h"
-#include "I2C.h"
+#include "I2C_2.h"
 #include "ADC.h"
 #include <BNO055_A.h>
 #include <ADC.h>
@@ -42,6 +42,7 @@
 
 // **************************************************************************************
 
+// #ifdef OCTAVE_TEST
 
 #define OCTAVE_THRESHOLD_GYRO 90  // Change this to adjust sensitivity
 #define OCTAVE_THRESHOLD_ACCEL 800 // Adjust based on real-world testing
@@ -57,7 +58,6 @@
 #define SAMPLE_SIZE 10 // Reduced sample size for faster response
 #define DT 0.00001     // Time step in seconds
 
-// #ifdef OCTAVE_TEST
 // Arrays to store previous readings
 float gyroX_samples[SAMPLE_SIZE] = {0};
 float gyroY_samples[SAMPLE_SIZE] = {0};
@@ -87,7 +87,6 @@ int currentOctave = 2; // Start in middle octave
 #define OCTAVE_HYSTERESIS 50        // Prevents small oscillations from triggering changes
 
 int lastOctaveChangeTime = 0; // Store last change timestamp
-// #endif
 
 void updateOctave(float gyroX, float accelX)
 {
@@ -123,15 +122,15 @@ void updateOctave(float gyroX, float accelX)
 
 int main(void)
 {
-    BOARD_Init();
+    BOARD_Init_2();
     ADC_Init();
     TIMER_Init();
     I2S_Init();
-    BNO055_Init();
+    BNO055_Init_A();
     InitSineTable();
     if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t*)i2sTxBuffer, AUDIO_BUFFER_SIZE) != HAL_OK)
     {
-        Error_Handler();
+        Error_Handler_3();
     }
 #ifdef I2S
     startVoice(0, 261.6f, 0.3f);
@@ -139,6 +138,22 @@ int main(void)
     startVoice(2, 392.0f, 0.3f);
     while (1)
     {
+        // Read gyroscope values
+        float rawX = (BNO055_ReadGyroX_A() - 18.19) / 2.98;
+        float rawY = (BNO055_ReadGyroY_A()) / 2.98;
+        float rawZ = (BNO055_ReadGyroZ_A() - 9.52) / 8.4;
+
+        float filteredZ = trapezoidal_average(gyroZ_samples, rawZ) - DRIFT_CORRECTIONZ * (HAL_GetTick());
+        angleZ += ((filteredZ + prevZ) * 0.5 * DT);
+        prevZ = filteredZ;
+
+        // Read accelerometer values
+        float Scaled_X = (float)BNO055_ReadAccelX_A() / 900.0;
+
+        // Call the function to check for octave changes
+        updateOctave(300 * angleZ, Scaled_X);
+
+        HAL_Delay(100); // Adjust delay to prevent excessive octave changes
     }
 #endif
 

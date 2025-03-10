@@ -200,7 +200,7 @@ void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
 
 
 
-void Error_Handler_2(void)
+void Error_Handler_3(void)
 {
     __disable_irq();
     static int halfBlinkPeriod = 500000;
