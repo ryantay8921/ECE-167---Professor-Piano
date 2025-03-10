@@ -45,7 +45,7 @@
  *
  * @return  (int8_t)    [SUCCESS, ERROR]
  */
-int8_t BNO055_Init(void);
+int8_t BNO055_Init_A(void);
 
 /** BNO055_ReadAccelX()
  *
@@ -53,7 +53,7 @@ int8_t BNO055_Init(void);
  *
  * @return	(int)	Returns raw sensor reading as an int.
  */
-int BNO055_ReadAccelX(void);
+int BNO055_ReadAccelX_A(void);
 
 /** BNO055_ReadAccelY()
  *
@@ -61,7 +61,7 @@ int BNO055_ReadAccelX(void);
  *
  * @return	(int)	Returns raw sensor reading as an int.
  */
-int BNO055_ReadAccelY(void);
+int BNO055_ReadAccelY_A(void);
 
 /**
  * BNO055_ReadAccelZ()
@@ -70,7 +70,7 @@ int BNO055_ReadAccelY(void);
  *
  * @return	(int)	Returns raw sensor reading as an int.
  */
-int BNO055_ReadAccelZ(void);
+int BNO055_ReadAccelZ_A(void);
 
 /** BNO055_ReadGyroX()
  *
@@ -78,7 +78,7 @@ int BNO055_ReadAccelZ(void);
  *
  * @return	(int)	Returns raw sensor reading as an int.
  */
-int BNO055_ReadGyroX(void);
+int BNO055_ReadGyroX_A(void);
 
 /** BNO055_ReadGyroY()
  *
@@ -86,7 +86,7 @@ int BNO055_ReadGyroX(void);
  *
  * @return	(int)	Returns raw sensor reading as an int.
  */
-int BNO055_ReadGyroY(void);
+int BNO055_ReadGyroY_A(void);
 
 /** BNO055_ReadGyroZ()
  *
@@ -94,7 +94,7 @@ int BNO055_ReadGyroY(void);
  *
  * @return	(int)	Returns raw sensor reading as an int.
  */
-int BNO055_ReadGyroZ(void);
+int BNO055_ReadGyroZ_A(void);
 
 /** BNO055_ReadMagX()
  *
@@ -102,7 +102,7 @@ int BNO055_ReadGyroZ(void);
  *
  * @return  (int)   Returns raw sensor reading as an int.
  */
-int BNO055_ReadMagX(void);
+int BNO055_ReadMagX_A(void);
 
 /** BNO055_ReadMagY()
  *
@@ -110,7 +110,7 @@ int BNO055_ReadMagX(void);
  *
  * @return  (int)   Returns raw sensor reading as an int.
  */
-int BNO055_ReadMagY(void);
+int BNO055_ReadMagY_A(void);
 
 /** BNO055_ReadMagZ()
  *
@@ -118,7 +118,7 @@ int BNO055_ReadMagY(void);
  *
  * @return	(int)	Returns raw sensor reading as an int.
  */
-int BNO055_ReadMagZ(void);
+int BNO055_ReadMagZ_A(void);
 
 /** BNO055_ReadTemp()
  *
@@ -126,7 +126,7 @@ int BNO055_ReadMagZ(void);
  *
  * @return  (int)   Returns raw sensor reading as an int.
  */
-int BNO055_ReadTemp(void);
+int BNO055_ReadTemp_A(void);
 
 
 #endif  /*  BNO055_H    */

@@ -10,7 +10,7 @@
  #include <stdint.h>
  #include "stm32f4xx_hal.h"
  #include "stm32f4xx_hal_i2c.h"
- #include "I2C.h"
+ #include "I2C_2.h"
  
  
  /*  MODULE-LEVEL DEFINITIONS, MACROS    */
@@ -40,7 +40,7 @@
   *
   * @return SUCCESS or ERROR
   */
- int8_t I2C_Init(void)
+ int8_t I2C_Init_2(void)
  {
      if (initStatus == FALSE)
      {
@@ -111,7 +111,7 @@
   *                                                  device.
   * @return                          (unsigned char) Value at register or 0.
   */
- unsigned char I2C_ReadRegister(
+ unsigned char I2C_ReadRegister_2(
      unsigned char I2CAddress,
      unsigned char deviceRegisterAddress
  )
@@ -151,7 +151,7 @@
   *                                                  register.
   * @return                          (unsigned char) [SUCCESS, ERROR]
   */
- unsigned char I2C_WriteReg(
+ unsigned char I2C_WriteReg_2(
      unsigned char I2CAddress,
      unsigned char deviceRegisterAddress,
      uint8_t data
@@ -191,7 +191,7 @@
   *                                          or little endian.
   * @return                          (int)   [SUCCESS, ERROR]
   */
- int I2C_ReadInt(
+ int I2C_ReadInt_2(
      char I2CAddress,
      char deviceRegisterAddress,
      char isBigEndian
@@ -200,7 +200,7 @@
      short data = 0; // 16-bit return value.
      
      // Get first byte.
-     unsigned char byte = I2C_ReadRegister(I2CAddress, deviceRegisterAddress);
+     unsigned char byte = I2C_ReadRegister_2(I2CAddress, deviceRegisterAddress);
      if (isBigEndian)
      {
          data = byte << 8;
@@ -209,7 +209,7 @@
      }
  
      // Get second byte.
-     byte = I2C_ReadRegister(I2CAddress, deviceRegisterAddress + 1);
+     byte = I2C_ReadRegister_2(I2CAddress, deviceRegisterAddress + 1);
      if (isBigEndian)
      {
          data |= byte;

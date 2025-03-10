@@ -11,10 +11,10 @@
  */
 
  #include <stdio.h>
- #include <I2C.h>
+ #include <I2C_2.h>
  #include <BNO055_A.h> 
  #include <timers.h>
- #include <Board.h>
+ #include <Board_2.h>
  
  
  /*  MODULE-LEVEL DEFINITIONS, MACROS    */
@@ -242,7 +242,7 @@
  
  
  /*  PROTOTYPES  */
- void DelayMicros(uint32_t microsec);
+ void DelayMicros_2(uint32_t microsec);
  
  
  /*  FUNCTIONS   */
@@ -255,7 +255,7 @@
   *
   * @return  (int8_t)    [SUCCESS, ERROR]
   */
- int8_t BNO055_Init(void)
+ int8_t BNO055_Init_A(void)
  {
     I2C_ScanBus();
      TIMER_Init(); // Initialize timer module for delay functions.
@@ -271,11 +271,11 @@
      
      // Reset the device to allow for device reflashing without communication
      // breakdowns (they're always the same )':).
-     I2C_WriteReg(BNO055_ADDRESS_A, BNO055_SYS_TRIGGER_ADDR, 0x20);
+     I2C_WriteReg_2(BNO055_ADDRESS_A, BNO055_SYS_TRIGGER_ADDR, 0x20);
      DelayMicros(1000000); 
  
      // Read chip ID to verify sensor connection.
-     byteReturn = I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_CHIP_ID_ADDR);
+     byteReturn = I2C_ReadRegister_2(BNO055_ADDRESS_A, BNO055_CHIP_ID_ADDR);
      if (byteReturn != BNO055_ID)
      {
          return ERROR;
@@ -287,51 +287,51 @@
       * are the interrupt registers (INT and INT_MSK) and the operation mode
       * register (OPR_MODE), which can be modified in any operation mode.)
       */
-     byteReturn = I2C_WriteReg(
+     byteReturn = I2C_WriteReg_2(
          BNO055_ADDRESS_A,
          BNO055_OPR_MODE_ADDR,
          OPERATION_MODE_CONFIG
      );
      // Delay between changing op modes > 19 msec.
      DelayMicros(25000);
-     byteReturn = I2C_WriteReg(
+     byteReturn = I2C_WriteReg_2(
          BNO055_ADDRESS_A,
          BNO055_PWR_MODE_ADDR,
          POWER_MODE_NORMAL
      );
      // Set the register page to page 1.
-     byteReturn = I2C_WriteReg(
+     byteReturn = I2C_WriteReg_2(
          BNO055_ADDRESS_A,
          BNO055_PAGE_ID_ADDR,
          BNO055_PAGE1
      );
      // Config gyro for 250 dps.
-     byteReturn = I2C_WriteReg(
+     byteReturn = I2C_WriteReg_2(
          BNO055_ADDRESS_A,
          BNO055_GYR_CONFIG_0,
          GYRO_CONFIG_PARAMS_0
      );
      // Config accelerometer to +/- 2g.
-     byteReturn = I2C_WriteReg(
+     byteReturn = I2C_WriteReg_2(
          BNO055_ADDRESS_A,
          BNO055_ACC_CONFIG,
          ACC_CONFIG_PARAMS
      );
      // Set the register page to page 0.
-     byteReturn = I2C_WriteReg(
+     byteReturn = I2C_WriteReg_2(
          BNO055_ADDRESS_A,
          BNO055_PAGE_ID_ADDR,
          BNO055_PAGE0
      );
      // Set units.
      DelayMicros(20000);
-     byteReturn = I2C_WriteReg(
+     byteReturn = I2C_WriteReg_2(
          BNO055_ADDRESS_A,
          BNO055_UNIT_SEL_ADDR,
          UNITS_PARAM
      );
      // Set operation mode to AMG.
-     byteReturn = I2C_WriteReg(
+     byteReturn = I2C_WriteReg_2(
          BNO055_ADDRESS_A,
          BNO055_OPR_MODE_ADDR,
          OPERATION_MODE_AMG
@@ -347,9 +347,9 @@
   *
   * @return	(int)	Returns raw sensor reading as an int.
   */
- int BNO055_ReadAccelX(void)
+ int BNO055_ReadAccelX_A(void)
  {
-     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_ACCEL_DATA_X_LSB_ADDR, 0));
+     return (I2C_ReadInt_2(BNO055_ADDRESS_A, BNO055_ACCEL_DATA_X_LSB_ADDR, 0));
  }
  
  /** BNO055_ReadAccelY()
@@ -358,9 +358,9 @@
   *
   * @return	(int)	Returns raw sensor reading as an int.
   */
- int BNO055_ReadAccelY(void)
+ int BNO055_ReadAccelY_A(void)
  {
-     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_ACCEL_DATA_Y_LSB_ADDR, 0));
+     return (I2C_ReadInt_2(BNO055_ADDRESS_A, BNO055_ACCEL_DATA_Y_LSB_ADDR, 0));
  }
  
  /**
@@ -370,9 +370,9 @@
   *
   * @return	(int)	Returns raw sensor reading as an int.
   */
- int BNO055_ReadAccelZ(void)
+ int BNO055_ReadAccelZ_A(void)
  {
-     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_ACCEL_DATA_Z_LSB_ADDR, 0));
+     return (I2C_ReadInt_2(BNO055_ADDRESS_A, BNO055_ACCEL_DATA_Z_LSB_ADDR, 0));
  }
  
  /** BNO055_ReadGyroX()
@@ -381,9 +381,9 @@
   *
   * @return	(int)	Returns raw sensor reading as an int.
   */
- int BNO055_ReadGyroX(void)
+ int BNO055_ReadGyroX_A(void)
  {
-     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_GYRO_DATA_X_LSB_ADDR, 0));
+     return (I2C_ReadInt_2(BNO055_ADDRESS_A, BNO055_GYRO_DATA_X_LSB_ADDR, 0));
  }
  
  /** BNO055_ReadGyroY()
@@ -392,9 +392,9 @@
   *
   * @return	(int)	Returns raw sensor reading as an int.
   */
- int BNO055_ReadGyroY(void)
+ int BNO055_ReadGyroY_A(void)
  {
-     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_GYRO_DATA_Y_LSB_ADDR, 0));
+     return (I2C_ReadInt_2(BNO055_ADDRESS_A, BNO055_GYRO_DATA_Y_LSB_ADDR, 0));
  }
  
  /** BNO055_ReadGyroZ()
@@ -402,9 +402,9 @@
   * @return	(int)	Returns raw sensor reading as an int.
   * Reads sensor axis as given by name.
   */
- int BNO055_ReadGyroZ(void)
+ int BNO055_ReadGyroZ_A(void)
  {
-     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_GYRO_DATA_Z_LSB_ADDR, 0));
+     return (I2C_ReadInt_2(BNO055_ADDRESS_A, BNO055_GYRO_DATA_Z_LSB_ADDR, 0));
  }
  
  /** BNO055_ReadMagX()
@@ -413,9 +413,9 @@
   *
   * @return  (int)   Returns raw sensor reading as an int.
   */
- int BNO055_ReadMagX(void)
+ int BNO055_ReadMagX_A(void)
  {
-     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_MAG_DATA_X_LSB_ADDR, 0));
+     return (I2C_ReadInt_2(BNO055_ADDRESS_A, BNO055_MAG_DATA_X_LSB_ADDR, 0));
  }
  
  /** BNO055_ReadMagY()
@@ -424,9 +424,9 @@
   *
   * @return  (int)   Returns raw sensor reading as an int.
   */
- int BNO055_ReadMagY(void)
+ int BNO055_ReadMagY_A(void)
  {
-     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_MAG_DATA_Y_LSB_ADDR, 0));
+     return (I2C_ReadInt_2(BNO055_ADDRESS_A, BNO055_MAG_DATA_Y_LSB_ADDR, 0));
  }
  
  /** BNO055_ReadMagZ()
@@ -435,9 +435,9 @@
   *
   * @return	(int)	Returns raw sensor reading as an int.
   */
- int BNO055_ReadMagZ(void)
+ int BNO055_ReadMagZ_A(void)
  {
-     return (I2C_ReadInt(BNO055_ADDRESS_A, BNO055_MAG_DATA_Z_LSB_ADDR, 0));
+     return (I2C_ReadInt_2(BNO055_ADDRESS_A, BNO055_MAG_DATA_Z_LSB_ADDR, 0));
  }
  
  /** BNO055_ReadTemp()
@@ -446,14 +446,14 @@
   *
   * @return  (int)   Returns raw sensor reading as an int.
   */
- int BNO055_ReadTemp(void)
+ int BNO055_ReadTemp_A(void)
  {
-     return (I2C_ReadRegister(BNO055_ADDRESS_A, BNO055_TEMP_ADDR));
+     return (I2C_ReadRegister_2(BNO055_ADDRESS_A, BNO055_TEMP_ADDR));
  }
  
  
  /*  PRIVATE FUNCTIONS   */
- void DelayMicros(uint32_t microsec)
+ void DelayMicros_2(uint32_t microsec)
  {
      uint32_t curr_us = TIMERS_GetMicroSeconds();
      while ((TIMERS_GetMicroSeconds() - curr_us) < microsec);

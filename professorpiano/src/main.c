@@ -1,7 +1,7 @@
 #include "stm32f4xx_hal.h"
-#include "Board.h"
+#include "Board_2.h"
 #include "I2S.h"
-#include "I2C.h"
+#include "I2C_2.h"
 #include "ADC.h"
 #include <BNO055_A.h>
 #include <ADC.h>
@@ -41,16 +41,22 @@
 
 // **************************************************************************************
 
+// #ifdef OCTAVE_TEST
+
+#define OCTAVE_THRESHOLD_GYRO 90  // Change this to adjust sensitivity
+#define OCTAVE_THRESHOLD_ACCEL 800 // Adjust based on real-world testing
+#define DRIFT_CORRECTIONZ 0.00001  // Small drift correction
+
 #define OCTAVE_THRESHOLD_ANGLE 12 // Change this to adjust sensitivity
 #define OCTAVE_THRESHOLD_ACCEL .4 // Adjust based on real-world testing
 #define DRIFT_CORRECTIONZ 0.00001 // Small drift correction
 #define DRIFT_CORRECTIONX 0.0001  // Small drift correction
 #define DRIFT_CORRECTIONY 0.00001 // Small drift correction
+#define KEY_THRESHOLD_GYRO 20
 
 #define SAMPLE_SIZE 10 // Reduced sample size for faster response
 #define DT 0.00001     // Time step in seconds
 
-// #ifdef OCTAVE_TEST
 // Arrays to store previous readings
 float gyroX_samples[SAMPLE_SIZE] = {0};
 float gyroY_samples[SAMPLE_SIZE] = {0};
@@ -74,50 +80,40 @@ float trapezoidal_average(float *samples, float new_value)
     return avg;
 }
 
-int currentOctave = 4; // Start in middle octave
+int currentOctave = 2; // Start in middle octave
 
-#define OCTAVE_CHANGE_COOLDOWN 500 // Cooldown in milliseconds
-#define OCTAVE_HYSTERESIS 5        // Prevents small oscillations from triggering changes
+#define OCTAVE_CHANGE_COOLDOWN 300 // Cooldown in milliseconds
+#define OCTAVE_HYSTERESIS 50        // Prevents small oscillations from triggering changes
 
 int lastOctaveChangeTime = 0; // Store last change timestamp
-// #endif
 
-void updateOctave(float angleZ, float accelX)
+void updateOctave(float gyroX, float accelX)
 {
     uint32_t currentTime = HAL_GetTick();
+    bool moveRight = (gyroX > OCTAVE_THRESHOLD_GYRO) || (accelX > OCTAVE_THRESHOLD_ACCEL);
+    bool moveLeft = (gyroX < -OCTAVE_THRESHOLD_GYRO) || (accelX < -OCTAVE_THRESHOLD_ACCEL);
 
-    // Hysteresis: Only update if change is large enough
-    bool moveRight = (angleZ > OCTAVE_THRESHOLD_ANGLE + OCTAVE_HYSTERESIS) || (accelX > OCTAVE_THRESHOLD_ACCEL + 0.1);
-    bool moveLeft = (angleZ < -OCTAVE_THRESHOLD_ANGLE - OCTAVE_HYSTERESIS) || (accelX < -OCTAVE_THRESHOLD_ACCEL - 0.1);
-
-    // Check cooldown timer
     if (currentTime - lastOctaveChangeTime > OCTAVE_CHANGE_COOLDOWN)
     {
         if (moveRight && !moveLeft)
         {
-            if (currentOctave < 7) // Prevent going above 7
+            if (currentOctave < 3)
             {
                 currentOctave++;
                 printf("Octave Up! Current Octave: %d\n", currentOctave);
-                lastOctaveChangeTime = currentTime; // Reset cooldown
+                lastOctaveChangeTime = currentTime;
             }
-            else
-            {
-                printf("Already at highest octave (7)\n");
-            }
+ 
         }
         else if (moveLeft && !moveRight)
         {
-            if (currentOctave > 1) // Prevent going below 1
+            if (currentOctave > 1)
             {
                 currentOctave--;
                 printf("Octave Down! Current Octave: %d\n", currentOctave);
-                lastOctaveChangeTime = currentTime; // Reset cooldown
+                lastOctaveChangeTime = currentTime;
             }
-            else
-            {
-                printf("Already at lowest octave (1)\n");
-            }
+ 
         }
     }
 }
@@ -125,33 +121,33 @@ void updateOctave(float angleZ, float accelX)
 
 int main(void)
 {
-    BOARD_Init();
+    BOARD_Init_2();
     ADC_Init();
     TIMER_Init();
     I2S_Init();
-    BNO055_Init();
-    LEDS_Init();
-    
-#ifdef I2S
+    BNO055_Init_A();
     InitSineTable();
-    startVoice(0, 500.0f, 0.5f);
-    if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)i2sTxBuffer, AUDIO_BUFFER_SIZE) != HAL_OK)
+    if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t*)i2sTxBuffer, AUDIO_BUFFER_SIZE) != HAL_OK)
     {
-        Error_Handler();
+        Error_Handler_3();
     }
+#ifdef I2S
+    startVoice(0, 261.6f, 0.3f);
+    startVoice(1, 329.6f, 0.3f);
+    startVoice(2, 392.0f, 0.3f);
     while (1)
     {
         // Read gyroscope values
-        float rawX = (BNO055_ReadGyroX() - 18.19) / 2.98;
-        float rawY = (BNO055_ReadGyroY()) / 2.98;
-        float rawZ = (BNO055_ReadGyroZ() - 9.52) / 8.4;
+        float rawX = (BNO055_ReadGyroX_A() - 18.19) / 2.98;
+        float rawY = (BNO055_ReadGyroY_A()) / 2.98;
+        float rawZ = (BNO055_ReadGyroZ_A() - 9.52) / 8.4;
 
         float filteredZ = trapezoidal_average(gyroZ_samples, rawZ) - DRIFT_CORRECTIONZ * (HAL_GetTick());
         angleZ += ((filteredZ + prevZ) * 0.5 * DT);
         prevZ = filteredZ;
 
         // Read accelerometer values
-        float Scaled_X = (float)BNO055_ReadAccelX() / 900.0;
+        float Scaled_X = (float)BNO055_ReadAccelX_A() / 900.0;
 
         // Call the function to check for octave changes
         updateOctave(300 * angleZ, Scaled_X);

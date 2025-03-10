@@ -5,8 +5,8 @@
  * @date    3 Oct 2023
  */
 
- #ifndef I2C_H
- #define	I2C_H
+ #ifndef I2C_H_2
+ #define	I2C_H_2
  
  
  /** I2C_Init()
@@ -15,7 +15,7 @@
   *
   * @return SUCCESS or ERROR
   */
- int8_t I2C_Init(void);
+ int8_t I2C_Init_2(void);
  
  /** I2C_ReadRegister(I2CAddress, deviceRegisterAddress)
   *
@@ -27,7 +27,7 @@
   *                                                  device.
   * @return                          (unsigned char) Value at register or 0.
   */
- unsigned char I2C_ReadRegister(unsigned char I2CAddress,unsigned char deviceRegisterAddress);
+ unsigned char I2C_ReadRegister_2(unsigned char I2CAddress,unsigned char deviceRegisterAddress);
  
  /** I2C_WriteReg(I2CAddress, deviceRegisterAddress, data)
   *
@@ -41,7 +41,7 @@
   *                                                  register.
   * @return                          (unsigned char) [SUCCESS, ERROR]
   */
- unsigned char I2C_WriteReg(unsigned char I2CAddress, unsigned char deviceRegisterAddress, uint8_t data);
+ unsigned char I2C_WriteReg_2(unsigned char I2CAddress, unsigned char deviceRegisterAddress, uint8_t data);
  
  /** I2C_ReadInt(I2CAddress, deviceRegisterAddress, isBigEndian)
   *
@@ -56,7 +56,7 @@
   *                                          or little endian.
   * @return                          (int)   [SUCCESS, ERROR]
   */
- int I2C_ReadInt(char I2CAddress, char deviceRegisterAddress, char isBigEndian);
+ int I2C_ReadInt_2(char I2CAddress, char deviceRegisterAddress, char isBigEndian);
  
  
  #define MCP4725_ADDRESS 0x60  // Change if your board uses a different address
