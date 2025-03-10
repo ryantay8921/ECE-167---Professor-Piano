@@ -31,12 +31,14 @@ Alternatively, I might just use a function for the song instead of a state machi
 #include <ADC.h>
 #include <string.h>
 #include <timers.h>
+#include <leds.h>
 
 // DEFINE TESTS ***********************************************************************************
 #define PIEZO
 // #define PIEZO_TELEPLOT
 #define PIEZO_FREEPLAY
-// #define HAPPY_BIRTHDAY
+// #define HAPPY_BIRTHDAY_SONG
+#define SONG_TEST_SONG
 
 #define PRINT_FLAG 1
 
@@ -62,6 +64,13 @@ Alternatively, I might just use a function for the song instead of a state machi
 #define PIEZO_R_MIDDLE_PIN ADC_2 // Pin 38 - Piezo Sensor (ADC_2)
 #define PIEZO_R_RING_PIN ADC_3   // Pin 39 - Piezo Sensor (ADC_3)
 #define PIEZO_R_PINKY_PIN ADC_4  // Pin 40 - Piezo Sensor (ADC_4)
+
+// LEDS (on board LEDs for now)
+#define LED_THUMB_PIN   00000001
+#define LED_INDEX_PIN   00000010
+#define LED_MIDDLE_PIN  00000100
+#define LED_RING_PIN    00001000
+#define LED_PINKY_PIN   00010000
 // GLOBAL VARIABLES *******************************************************************************
 
 // TYPEDEFS ***************************************************************************************
@@ -97,8 +106,9 @@ typedef enum
 } Note_t;
 
 // LOOKUP TABLES **********************************************************************************
-extern const char *HAPPY_BIRTHDAY[];
 extern const Note_t NOTE_MAP[5][2];
+extern const char *HAPPY_BIRTHDAY[];
+// extern const char *SONG_TEST[];
 // FUNCTION PROTOTYPES ****************************************************************************
 
 /* 

@@ -13,8 +13,6 @@
 #include <Piezo_File.h>
 #include <math.h>
 
-
-
 // PINOUTS ******************************************************************************
 // #define PIEZO_R_INDEX_PIN ADC_1 // Pin 37 - Piezo Sensor (ADC_1)
 
@@ -31,18 +29,17 @@
 // #define OCTAVE_TEST
 
 // #define I2S_test
-#define I2S
+// #define I2S
 // #define I2C
 
-// #define PIEZO
+#define PIEZO
 // // #define PIEZO_TELEPLOT
-// #define PIEZO_FREEPLAY
+#define PIEZO_FREEPLAY
 // // #define HAPPY_BIRTHDAY
+
 // Global Variables *********************************************************************
 
 // **************************************************************************************
-
-
 
 #define OCTAVE_THRESHOLD_ANGLE 12 // Change this to adjust sensitivity
 #define OCTAVE_THRESHOLD_ACCEL .4 // Adjust based on real-world testing
@@ -133,10 +130,12 @@ int main(void)
     TIMER_Init();
     I2S_Init();
     BNO055_Init();
+    LEDS_Init();
+    
 #ifdef I2S
     InitSineTable();
     startVoice(0, 500.0f, 0.5f);
-    if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t*)i2sTxBuffer, AUDIO_BUFFER_SIZE) != HAL_OK)
+    if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)i2sTxBuffer, AUDIO_BUFFER_SIZE) != HAL_OK)
     {
         Error_Handler();
     }
@@ -220,10 +219,8 @@ int main(void)
         Happy_Birthday();
 #endif // HAPPY_BIRTHDAY
 
-        HAL_Delay(20);
+        // HAL_Delay(20);
         // i++;
     }
 #endif // PIEZO
 }
-
-
