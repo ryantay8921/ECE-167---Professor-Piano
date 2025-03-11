@@ -31,6 +31,7 @@ Alternatively, I might just use a function for the song instead of a state machi
 #include <stdio.h>
 #include <stdlib.h>
 #include <Piezo_File.h>
+#include "Board.h"
 
 // DEFINE TESTS ***********************************************************************************
 #define HAPPY_BIRTHDAY_STATES
@@ -41,11 +42,11 @@ Alternatively, I might just use a function for the song instead of a state machi
 // #define Index_BlackKey 60
 
 #define PEAK_WINDOW 10
-#define PRIORITY_TIME_WINDOW 50
+#define PRIORITY_TIME_WINDOW 150
 // GLOBAL VARIABLES ***** **************************************************************************
 // volatile uint16_t adcBuffer[PEAK_WINDOW] = {0}; // Circular buffer for peak detection
 // volatile uint16_t adcBufferIndex = 0;           // Index for circular buffer
-volatile uint16_t PiezoPeak = 0;        // Current peak value for peak detection or moving average
+volatile uint16_t PiezoPeak = 0;                                                                 // Current peak value for peak detection or moving average
 static uint32_t lastPressTime[5] = {UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX}; // Last press time for each finger
 // TYPEDEFS ***************************************************************************************
 
@@ -53,38 +54,51 @@ static uint32_t lastPressTime[5] = {UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_M
 const Note_t NOTE_MAP[5][2] =
     {
         /* WHITE_KEY  BLACK_KEY      FINGER */
-        {Note_C, Note_Cs},       /* Thumb */
-        {Note_D, Note_Ds},       /* Index */
-        {Note_E /* , Note_F */}, /* Middle */
-        {Note_F, Note_Fs},       /* Ring */
-        {Note_G, Note_Gs},       /* Pinky */
+        {Note_C, Note_Cs}, /* Thumb */
+        {Note_D, Note_Ds}, /* Index */
+        {Note_E, Note_E},  /* Middle */
+        {Note_F, Note_Fs}, /* Ring */
+        {Note_G, Note_Gs}, /* Pinky */
 };
 
-const char *HAPPY_BIRTHDAY[] = {
-    "G",
-    "A",
-    "G",
-    "C",
-    "B",
-    "G",
-    "G",
-    "A",
-    "G",
-    "D",
-    "C",
-    "G",
-    "G",
-    "E",
-    "C",
-    "C",
-    "B",
-    "A",
-    "F",
-    "F",
-    "E",
-    "C",
-    "D",
-    "C"};
+const char *HAPPY_BIRTHDAY[] =
+    {
+        "G",
+        "A",
+        "G",
+        "C",
+        "B",
+        "G",
+        "G",
+        "A",
+        "G",
+        "D",
+        "C",
+        "G",
+        "G",
+        "E",
+        "C",
+        "C",
+        "B",
+        "A",
+        "F",
+        "F",
+        "E",
+        "C",
+        "D",
+        "C"};
+
+const char *SONG_TEST[] =
+    {
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "C#",
+        "D#",
+        "F#",
+        "G#"};
 
 const char *GetNoteString(Note_t note)
 {
@@ -117,31 +131,7 @@ const char *GetNoteString(Note_t note)
     default:
         return "Unknown";
     }
-}
-
-/*
-const char *Fingers[] = {
-    "Thumb",
-    "Index",
-    "Middle",
-    "Ring",
-    "Pinky"};
-
-const char *PianoKeys[] = {
-    "C",
-    "D",
-    "E",
-    "F",
-    "G",
-    "A",
-    "B",
-    "C#",
-    "D#",
-    "F#",
-    "G#",
-    "A#"
 };
-*/
 
 // ************************************************************************************************
 
@@ -156,7 +146,6 @@ int Check_BiologicalError(uint32_t currentTime)
     }
     return 0; // No prioritization needed
 }
-
 
 uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t currentTime)
 {
@@ -213,7 +202,6 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
     return 0;
 }
 
-
 int WhiteOrBlackKey(int PiezoPeak, Finger_t finger)
 {
     if (PiezoPeak > Index_WhiteKey)
@@ -236,15 +224,25 @@ int WhiteOrBlackKey(int PiezoPeak, Finger_t finger)
     }
 }
 
-
+#ifndef PIEZO_FREEPLAY
 int Happy_Birthday()
 {
+#ifdef HAPPY_BIRTHDAY_SONG
     const int Song_Length = sizeof(HAPPY_BIRTHDAY) / sizeof(HAPPY_BIRTHDAY[0]);
+#endif // HAPPY_BIRTHDAY_SONG
+#ifdef SONG_TEST_SONG
+    const int Song_Length = sizeof(SONG_TEST) / sizeof(SONG_TEST[0]);
+#endif // SONG_TEST_SONG
     int current_note_index = 0;
 
     while (current_note_index < Song_Length)
     {
+#ifdef HAPPY_BIRTHDAY_SONG
         const char *expected_note = HAPPY_BIRTHDAY[current_note_index];
+#endif // HAPPY_BIRTHDAY_SONG
+#ifdef SONG_TEST_SONG
+        const char *expected_note = SONG_TEST[current_note_index];
+#endif // SONG_TEST_SONG
         printf("Play the next note: %s\n", expected_note);
 
         // Wait for the correct note to be played
@@ -289,3 +287,77 @@ int Happy_Birthday()
     printf("Congratulations! You played the entire song!\n");
     return 0;
 }
+#endif // PIEZO_FREEPLAY
+
+#ifdef EXCLUDE_MAIN
+int main(void)
+{
+    BOARD_Init();
+    ADC_Init();
+    TIMER_Init();
+#ifdef PIEZO
+    // int i = 0;
+
+    while (1)
+    {
+        uint32_t currentTime = TIMERS_GetMilliSeconds();
+
+        // Read all fingers
+        uint16_t Piezo_Read_Index[5] = {
+            ADC_Read(PIEZO_R_THUMB_PIN),
+            ADC_Read(PIEZO_R_INDEX_PIN),
+            ADC_Read(PIEZO_R_MIDDLE_PIN),
+            ADC_Read(PIEZO_R_RING_PIN),
+            ADC_Read(PIEZO_R_PINKY_PIN)};
+
+#ifdef PIEZO_FREEPLAY
+        // PiezoMovingPeakDetector(Piezo_Read_Index);
+
+        // Process all fingers
+        for (int i = 0; i < 5; i++)
+        {
+            uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i, currentTime);
+        }
+#endif // PIEZO_FREEPLAY
+
+#ifdef PIEZO_TELEPLOT
+        printf(">Thumb:%d\n", Piezo_Read_Thumb);
+        printf(">Index:%d\n", Piezo_Read_Index);
+        printf(">Middle:%d\n", Piezo_Read_Middle);
+        printf(">Ring:%d\n", Piezo_Read_Ring);
+        printf(">Pinky:%d\n", Piezo_Read_Pinky);
+#endif // PIEZO_TELEPLOT
+
+#ifndef PIEZO_FREEPLAY
+        Happy_Birthday();
+#endif // PIEZO_FREEPLAY
+
+        // HAL_Delay(20);
+        // i++;
+    }
+#endif // PIEZO
+}
+#endif // EXCLUDE_MAIN
+
+/*
+int main(void)
+{
+    BOARD_Init();
+    LEDS_Init();
+
+    uint8_t buttons = 0;
+    while (1)
+    {
+        buttons = buttons_state();
+        printf("%d %d %d %d\r\n", (buttons >> 3) & 0x1, (buttons >> 2) & 0x1, (buttons >> 1) & 0x1, buttons & 0x1);
+    }
+
+    for (uint8_t i = 0; i < 256; i++)
+    {
+        set_leds(i);
+        HAL_Delay(200);
+    }
+    while (TRUE)
+        ;
+}
+ */
