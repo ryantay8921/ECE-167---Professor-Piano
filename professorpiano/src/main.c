@@ -47,8 +47,6 @@
 #define OCTAVE_THRESHOLD_ACCEL 800 // Adjust based on real-world testing
 #define DRIFT_CORRECTIONZ 0.00001  // Small drift correction
 
-// #define OCTAVE_THRESHOLD_ANGLE 20 // Change this to adjust sensitivity
-// #define OCTAVE_THRESHOLD_ACCEL .6 // Adjust based on real-world testing
 #define DRIFT_CORRECTIONZ 0.00001 // Small drift correction
 #define DRIFT_CORRECTIONX 0.0001  // Small drift correction
 #define DRIFT_CORRECTIONY 0.00001 // Small drift correction
