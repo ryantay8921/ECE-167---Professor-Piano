@@ -26,7 +26,7 @@
 // #define WhiteKey 100
 // #define BlackKey 60
 // DEFINE TESTS *************************************************************************
-// #define OCTAVE_TEST
+ #define OCTAVE_TEST
 
 // #define I2S_test
 // #define I2S
@@ -47,8 +47,6 @@
 #define OCTAVE_THRESHOLD_ACCEL 800 // Adjust based on real-world testing
 #define DRIFT_CORRECTIONZ 0.00001  // Small drift correction
 
-#define OCTAVE_THRESHOLD_ANGLE 12 // Change this to adjust sensitivity
-#define OCTAVE_THRESHOLD_ACCEL .4 // Adjust based on real-world testing
 #define DRIFT_CORRECTIONZ 0.00001 // Small drift correction
 #define DRIFT_CORRECTIONX 0.0001  // Small drift correction
 #define DRIFT_CORRECTIONY 0.00001 // Small drift correction
@@ -62,8 +60,8 @@ float gyroX_samples[SAMPLE_SIZE] = {0};
 float gyroY_samples[SAMPLE_SIZE] = {0};
 float gyroZ_samples[SAMPLE_SIZE] = {0};
 
-float prevX = 0, prevY = 0, prevZ = 0; // Store previous gyro readings
-float angleX = 0, angleY = 0, angleZ = 0;
+float prevXA = 0, prevXB = 0;// Store previous gyro readings
+float angleXA = 0, angleXB = 0;
 int sample_index = 0; // Renamed index to avoid conflict
 
 float trapezoidal_average(float *samples, float new_value)
@@ -156,25 +154,30 @@ int main(void)
 #endif
 
 #ifdef OCTAVE_TEST
+
     while (TRUE)
     {
-        // Read gyroscope values
-        float rawX = (BNO055_ReadGyroX() - 18.19) / 2.98;
-        float rawY = (BNO055_ReadGyroY()) / 2.98;
-        float rawZ = (BNO055_ReadGyroZ() - 9.52) / 8.4;
+        float rawGyroXA = (BNO055_ReadGyroX_A() - 18.19) / 2.98;
+       // float rawGyroXB = (BNO055_ReadGyroX_B() - 18.19) / 2.98;
+        
+        float rawAccelXA = BNO055_ReadAccelX_A();
+       // float rawAccelXB = BNO055_ReadAccelX_B();
 
-        float filteredZ = trapezoidal_average(gyroZ_samples, rawZ) - DRIFT_CORRECTIONZ * (HAL_GetTick());
-        angleZ += ((filteredZ + prevZ) * 0.5 * DT);
-        prevZ = filteredZ;
+        float filteredXA = trapezoidal_average(gyroX_samples, rawGyroXA) - DRIFT_CORRECTIONX * (HAL_GetTick());
+       // float filteredXB = trapezoidal_average(gyroX_samples, rawGyroXB) - DRIFT_CORRECTIONX * (HAL_GetTick());
 
-        // Read accelerometer values
-        float Scaled_X = (float)BNO055_ReadAccelX() / 900.0;
+        angleXA += ((filteredXA + prevXA) * 0.5 * DT);
+       // angleXB += ((filteredXB + prevXB) * 0.5 * DT);
 
-        // Call the function to check for octave changes
-        updateOctave(300 * angleZ, Scaled_X);
+        prevXA = filteredXA;
+      //  prevXB = filteredXB;
 
-        HAL_Delay(100); // Adjust delay to prevent excessive octave changes
+        updateOctave(angleXA, rawAccelXA);
+       // updateOctave(angleXB, rawAccelXB);
+
     }
+
+
 #endif // OCTAVE_TEST
 
 #ifdef PIEZO

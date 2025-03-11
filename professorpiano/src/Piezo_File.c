@@ -397,6 +397,7 @@ int main(void)
 #endif // PIEZO
 }
 #endif // EXCLUDE_MAIN
+#endif
 
 /*
 int main(void)

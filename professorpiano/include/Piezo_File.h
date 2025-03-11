@@ -34,8 +34,8 @@ Alternatively, I might just use a function for the song instead of a state machi
 #include <leds.h>
 
 // DEFINE TESTS ***********************************************************************************
-#define EXCLUDE_MAIN
-#define PIEZO
+//#define EXCLUDE_MAIN
+//#define PIEZO
 // #define PIEZO_TELEPLOT
 #define PIEZO_FREEPLAY
 
