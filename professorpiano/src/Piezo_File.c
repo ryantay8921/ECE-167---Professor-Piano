@@ -48,6 +48,7 @@ Alternatively, I might just use a function for the song instead of a state machi
 // volatile uint16_t adcBufferIndex = 0;           // Index for circular buffer
 volatile uint16_t PiezoPeak = 0;                                                                 // Current peak value for peak detection or moving average
 static uint32_t lastPressTime[5] = {UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX}; // Last press time for each finger
+static int validPeakDetected = 0;                                                                // Flag to indicate a valid peak
 // TYPEDEFS ***************************************************************************************
 
 // LOOKUP TABLES **********************************************************************************
@@ -100,6 +101,25 @@ const char *SONG_TEST[] =
         "F#",
         "G#"};
 
+const char *SONG_TEST2[] =
+    {
+        "C",
+        "C",
+        "C",
+        "D",
+        "D",
+        "D",
+        "E",
+        "E",
+        "E",
+        "F",
+        "F",
+        "F",
+        "G",
+        "G",
+        "G"
+    };
+
 const char *GetNoteString(Note_t note)
 {
     switch (note)
@@ -134,7 +154,7 @@ const char *GetNoteString(Note_t note)
 };
 
 // ************************************************************************************************
-
+#ifdef BIOLGICAL_ERROR_FUNCTION
 int Check_BiologicalError(uint32_t currentTime)
 {
     // Check if the ring finger and pinky were pressed within the time window
@@ -146,6 +166,7 @@ int Check_BiologicalError(uint32_t currentTime)
     }
     return 0; // No prioritization needed
 }
+#endif // BIOLGICAL_ERROR_FUNCTION
 
 uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t currentTime)
 {
@@ -154,12 +175,20 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
     static uint16_t maxPeak[5] = {0};
     static uint8_t isRising[5] = {0};
 
+    // Noise filter
+    if (Piezo_Read < NOISE_THRESHOLD)
+    {
+        return 0;
+    }
+
+    // Check if the signal is rising or falling
     if (Piezo_Read > lastAdcValue[finger])
     {
         // Signal is rising, update the peak
         maxPeak[finger] = Piezo_Read;
         isRising[finger] = 1;
     }
+    // Signal is falling
     else if (isRising[finger] && Piezo_Read < lastAdcValue[finger])
     {
         // Signal started dropping, finalize the peak
@@ -171,6 +200,7 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
         // Update last press time for this finger
         lastPressTime[finger] = currentTime;
 
+#ifdef BIOLOGICAL_ERROR_FUNCTION
         // Check if I need to ignore the ring finger
         if (Check_BiologicalError(currentTime) && (finger == Ring))
         {
@@ -181,6 +211,7 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
             // }
             return 0;
         }
+#endif // BIOLOGICAL_ERROR_FUNCTION
 
         // Process the peak right away
         KeyType_t keyType = WhiteOrBlackKey(finalPeak, finger);
@@ -208,30 +239,38 @@ int WhiteOrBlackKey(int PiezoPeak, Finger_t finger)
     {
         // printf("White Key Pressed (Peak: %d)\n", PiezoPeak);
         // PiezoPeak = 0;
+        validPeakDetected = 1;
         return WHITE_KEY;
     }
     else if ((PiezoPeak > Index_BlackKey) && (PiezoPeak < Index_WhiteKey))
     {
         // printf("Black Key Pressed (Peak: %d)\n", PiezoPeak);
         // PiezoPeak = 0;
+        validPeakDetected = 1;
         return BLACK_KEY;
     }
     // else Piezo reading is too small or was untapped
     else
     {
+        // printf("Invalid Key Pressed (Peak: %d)\n", PiezoPeak);
+        validPeakDetected = 0;
         PiezoPeak = 0;
-        return -1;
+        // return -1;
+        return INVALID_KEY;
     }
 }
 
 #ifndef PIEZO_FREEPLAY
 int Happy_Birthday()
 {
+    HAL_Delay(500);
+    printf("Welcome to the song! Please press any note\n");
 #ifdef HAPPY_BIRTHDAY_SONG
     const int Song_Length = sizeof(HAPPY_BIRTHDAY) / sizeof(HAPPY_BIRTHDAY[0]);
 #endif // HAPPY_BIRTHDAY_SONG
+
 #ifdef SONG_TEST_SONG
-    const int Song_Length = sizeof(SONG_TEST) / sizeof(SONG_TEST[0]);
+    const int Song_Length = sizeof(SONG_TEST2) / sizeof(SONG_TEST2[0]);
 #endif // SONG_TEST_SONG
     int current_note_index = 0;
 
@@ -240,13 +279,16 @@ int Happy_Birthday()
 #ifdef HAPPY_BIRTHDAY_SONG
         const char *expected_note = HAPPY_BIRTHDAY[current_note_index];
 #endif // HAPPY_BIRTHDAY_SONG
+
 #ifdef SONG_TEST_SONG
-        const char *expected_note = SONG_TEST[current_note_index];
+        const char *expected_note = SONG_TEST2[current_note_index];
 #endif // SONG_TEST_SONG
         printf("Play the next note: %s\n", expected_note);
 
         // Wait for the correct note to be played
         int correct_note_played = 0;
+        int wrong_note_debounce_flag = 0;
+
         while (!correct_note_played)
         {
             uint32_t currentTime = TIMERS_GetMilliSeconds();
@@ -262,8 +304,10 @@ int Happy_Birthday()
             // Process all fingers
             for (int i = 0; i < 5; i++)
             {
+                validPeakDetected = 0;
                 uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i, currentTime);
-                if (peak > 0)
+                if ((peak > 0) && (validPeakDetected == 1))
+                // if (validPeakDetected == 1)
                 {
                     // Check if the played note matches the expected note
                     KeyType_t keyType = WhiteOrBlackKey(peak, (Finger_t)i);
@@ -273,11 +317,18 @@ int Happy_Birthday()
                         if (strcmp(played_note, expected_note) == 0)
                         {
                             correct_note_played = 1;
+                            wrong_note_debounce_flag = 0;
                         }
                         else
                         {
-                            printf("Wrong note! You played: %s, expected: %s\n", played_note, expected_note);
+                            if (!wrong_note_debounce_flag)
+                            {
+                                printf("Wrong note! You played: %s, expected: %s\n", played_note, expected_note);
+                                wrong_note_debounce_flag = 1;
+                            }
                         }
+                        // Reset valid peak flag
+                        validPeakDetected = 0;
                     }
                 }
             }
@@ -302,6 +353,7 @@ int main(void)
     {
         uint32_t currentTime = TIMERS_GetMilliSeconds();
 
+#ifndef PIEZO_TELEPLOT
         // Read all fingers
         uint16_t Piezo_Read_Index[5] = {
             ADC_Read(PIEZO_R_THUMB_PIN),
@@ -309,18 +361,25 @@ int main(void)
             ADC_Read(PIEZO_R_MIDDLE_PIN),
             ADC_Read(PIEZO_R_RING_PIN),
             ADC_Read(PIEZO_R_PINKY_PIN)};
+#endif // PIEZO_TELEPLOT
 
 #ifdef PIEZO_FREEPLAY
         // PiezoMovingPeakDetector(Piezo_Read_Index);
 
         // Process all fingers
-        for (int i = 0; i < 5; i++)
+        for (int i = 1; i < 6; i++)
         {
             uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i, currentTime);
         }
 #endif // PIEZO_FREEPLAY
 
 #ifdef PIEZO_TELEPLOT
+        uint32_t Piezo_Read_Thumb = ADC_Read(PIEZO_R_THUMB_PIN);
+        uint32_t Piezo_Read_Index = ADC_Read(PIEZO_R_INDEX_PIN);
+        uint32_t Piezo_Read_Middle = ADC_Read(PIEZO_R_MIDDLE_PIN);
+        uint32_t Piezo_Read_Ring = ADC_Read(PIEZO_R_RING_PIN);
+        uint32_t Piezo_Read_Pinky = ADC_Read(PIEZO_R_PINKY_PIN);
+
         printf(">Thumb:%d\n", Piezo_Read_Thumb);
         printf(">Index:%d\n", Piezo_Read_Index);
         printf(">Middle:%d\n", Piezo_Read_Middle);
@@ -332,7 +391,7 @@ int main(void)
         Happy_Birthday();
 #endif // PIEZO_FREEPLAY
 
-        // HAL_Delay(20);
+        HAL_Delay(20);
         // i++;
     }
 #endif // PIEZO

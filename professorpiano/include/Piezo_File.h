@@ -37,15 +37,20 @@ Alternatively, I might just use a function for the song instead of a state machi
 #define EXCLUDE_MAIN
 #define PIEZO
 // #define PIEZO_TELEPLOT
-// #define PIEZO_FREEPLAY
+#define PIEZO_FREEPLAY
+
 // #define HAPPY_BIRTHDAY_SONG
 #define SONG_TEST_SONG
+
+// #define BIOLOGICAL_ERROR_FUNCTION
 
 // DEFINES ****************************************************************************************
 #define PRINT_FLAG 1
 
-#define Index_WhiteKey 60
-#define Index_BlackKey 30
+#define SLOW_PRINTING 100
+
+#define Index_WhiteKey 85
+#define Index_BlackKey 60
 
 #define Middle_WhiteKey 120
 #define Middle_BlackKey 30
@@ -56,8 +61,10 @@ Alternatively, I might just use a function for the song instead of a state machi
 #define Pinky_WhiteKey 100
 #define Pinky_BlackKey 25
 
-#define Thumb_WhiteKey 60
+#define Thumb_WhiteKey 70
 #define Thumb_BlackKey 25
+
+#define NOISE_THRESHOLD 20
 
 // PINOUTS ****************************************************************************************
 #define PIEZO_R_THUMB_PIN ADC_0  // Pin 36 - Piezo Sensor (ADC_0)
@@ -77,15 +84,17 @@ Alternatively, I might just use a function for the song instead of a state machi
 // TYPEDEFS ***************************************************************************************
 typedef enum
 {
-    Thumb = 0,
-    Index = 1,
-    Middle = 2,
-    Ring = 3,
-    Pinky = 4
+    Unknown = 0,
+    Thumb = 1,
+    Index = 2,
+    Middle = 3,
+    Ring = 4,
+    Pinky = 5
 } Finger_t;
 
 typedef enum
 {
+    INVALID_KEY = -1,
     BLACK_KEY = 1,
     WHITE_KEY = 0
 } KeyType_t;

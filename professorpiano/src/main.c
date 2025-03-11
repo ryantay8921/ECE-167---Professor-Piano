@@ -32,10 +32,10 @@
 // #define I2S
 // #define I2C
 
-#define PIEZO
+// #define PIEZO
 // #define PIEZO_TELEPLOT
 // #define PIEZO_FREEPLAY
-#define HAPPY_BIRTHDAY
+// #define HAPPY_BIRTHDAY
 
 // Global Variables *********************************************************************
 
