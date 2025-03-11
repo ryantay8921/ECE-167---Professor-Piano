@@ -3,7 +3,7 @@
 #include "I2S.h"
 #include "I2C_2.h"
 #include "ADC.h"
-#include <BNO055_A.h>
+#include <BNO055_2.h>
 #include <ADC.h>
 #include <timers.h>
 #include <stdio.h>
@@ -26,10 +26,10 @@
 // #define WhiteKey 100
 // #define BlackKey 60
 // DEFINE TESTS *************************************************************************
- #define OCTAVE_TEST
+//  #define OCTAVE_TEST
 
 // #define I2S_test
-// #define I2S
+#define I2S
 // #define I2C
 
 // #define PIEZO
@@ -41,7 +41,7 @@
 
 // **************************************************************************************
 
-// #ifdef OCTAVE_TEST
+#ifdef OCTAVE_TEST
 
 #define OCTAVE_THRESHOLD_GYRO 90   // Change this to adjust sensitivity
 #define OCTAVE_THRESHOLD_ACCEL 800 // Adjust based on real-world testing
@@ -113,7 +113,7 @@ void updateOctave(float gyroX, float accelX)
         }
     }
 }
-// #endif // OCTAVE_TEST
+#endif // OCTAVE_TEST
 
 #ifndef EXCLUDE_MAIN
 int main(void)
@@ -122,7 +122,8 @@ int main(void)
     ADC_Init();
     TIMER_Init();
     I2S_Init();
-    BNO055_Init_A();
+    // BNO055_Init_2(BNO055_ADDRESS_A);
+    BNO055_Init_2(BNO055_ADDRESS_B);
     InitSineTable();
     if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)i2sTxBuffer, AUDIO_BUFFER_SIZE) != HAL_OK)
     {
@@ -134,22 +135,15 @@ int main(void)
     startVoice(2, 392.0f, 0.3f);
     while (1)
     {
-        // Read gyroscope values
-        float rawX = (BNO055_ReadGyroX_A() - 18.19) / 2.98;
-        float rawY = (BNO055_ReadGyroY_A()) / 2.98;
-        float rawZ = (BNO055_ReadGyroZ_A() - 9.52) / 8.4;
-
-        float filteredZ = trapezoidal_average(gyroZ_samples, rawZ) - DRIFT_CORRECTIONZ * (HAL_GetTick());
-        angleZ += ((filteredZ + prevZ) * 0.5 * DT);
-        prevZ = filteredZ;
-
-        // Read accelerometer values
-        float Scaled_X = (float)BNO055_ReadAccelX_A() / 900.0;
-
-        // Call the function to check for octave changes
-        updateOctave(300 * angleZ, Scaled_X);
-
-        HAL_Delay(100); // Adjust delay to prevent excessive octave changes
+        // int rawX_A =  BNO055_ReadAccelX_2(BNO055_ADDRESS_A);
+        // printf("A: %d\n", rawX_A);
+        // int rawX_B =  BNO055_ReadAccelX_2(BNO055_ADDRESS_B);        
+        // printf("B: %d\n", rawX_B);
+        // printf("A: %d B: %d\n", rawX_A, rawX_B);
+        // printf("A: X: %d, Y: %d, Z: %d;B: X: %d, Y:%d, Z:%d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A),BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A), BNO055_ReadAccelX_2(BNO055_ADDRESS_B), BNO055_ReadAccelY_2(BNO055_ADDRESS_B), BNO055_ReadAccelZ_2(BNO055_ADDRESS_B));
+        // printf("A: X: %d, Y: %d, Z: %d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A), BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A));
+        printf("B: X: %d, Y:%d, Z:%d\n",BNO055_ReadAccelX_2(BNO055_ADDRESS_B), BNO055_ReadAccelY_2(BNO055_ADDRESS_B), BNO055_ReadAccelZ_2(BNO055_ADDRESS_B));
+        HAL_Delay(250);
     }
 #endif
 

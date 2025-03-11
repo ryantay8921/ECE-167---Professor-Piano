@@ -66,6 +66,7 @@
  * @param value 12-bit value (0-4095) representing the desired output voltage.
  */
 void MCP4725_setVoltage_I2C(uint16_t value);
-void I2C_ScanBus(void);
+void I2C_ScanBus_A(void);
+void I2C_ScanBus_B(void);
 
 #endif

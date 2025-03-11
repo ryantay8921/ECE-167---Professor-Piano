@@ -244,9 +244,9 @@ void MCP4725_setVoltage_I2C(uint16_t value)
  * @brief Scan the I2C bus for devices.
  * @param hi2c  Pointer to an initialized I2C_HandleTypeDef (e.g., &hI2C2 or &hi2c2).
  */
-void I2C_ScanBus(void)
+void I2C_ScanBus_A(void)
 {
-    printf("Starting I2C scan...\r\n");
+    printf("Starting I2C_A scan...\r\n");
     HAL_StatusTypeDef ret;
     
     for (uint8_t addr = 1; addr < 128; addr++)
@@ -257,8 +257,27 @@ void I2C_ScanBus(void)
         if (ret == HAL_OK)
         {
             // We got an ACK at "addr"
-            printf("I2C device found at 7-bit address 0x%02X\r\n", addr);
+            printf("I2C_A device found at 7-bit address 0x%02X\r\n", addr);
         }
     }
-    printf("I2C scan complete.\r\n");
+    printf("I2C_A scan complete.\r\n");
+}
+
+void I2C_ScanBus_B(void)
+{
+    printf("Starting I2C_B scan...\r\n");
+    HAL_StatusTypeDef ret;
+    
+    for (uint8_t addr = 1; addr < 128; addr++)
+    {
+        // The STM32 HAL expects the 8-bit address, so we shift our 7-bit address by 1.
+        // "Trials = 1" means we try once; "Timeout = 100" is 100ms per attempt (tweak as desired).
+        ret = HAL_I2C_IsDeviceReady(&hi2c2, addr << 1, 1, 100);
+        if (ret == HAL_OK)
+        {
+            // We got an ACK at "addr"
+            printf("I2C_B device found at 7-bit address 0x%02X\r\n", addr);
+        }
+    }
+    printf("I2C_B scan complete.\r\n");
 }
