@@ -33,9 +33,9 @@ Alternatively, I might just use a function for the song instead of a state machi
 #include <timers.h>
 
 // DEFINE TESTS ***********************************************************************************
-#define PIEZO
+//#define PIEZO
 // #define PIEZO_TELEPLOT
-#define PIEZO_FREEPLAY
+//#define PIEZO_FREEPLAY
 // #define HAPPY_BIRTHDAY
 
 #define PRINT_FLAG 1
