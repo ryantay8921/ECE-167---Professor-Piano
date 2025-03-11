@@ -34,21 +34,12 @@ Alternatively, I might just use a function for the song instead of a state machi
 #include <leds.h>
 
 // DEFINE TESTS ***********************************************************************************
-<<<<<<< HEAD
+//#define EXCLUDE_MAIN
 //#define PIEZO
 // #define PIEZO_TELEPLOT
-//#define PIEZO_FREEPLAY
-// #define HAPPY_BIRTHDAY
-
-#define PRINT_FLAG 1
-=======
-#define EXCLUDE_MAIN
-#define PIEZO
-// #define PIEZO_TELEPLOT
-// #define PIEZO_FREEPLAY
-// #define HAPPY_BIRTHDAY_SONG
-#define SONG_TEST_SONG
->>>>>>> refs/remotes/origin/master
+ #define PIEZO_FREEPLAY
+//  #define HAPPY_BIRTHDAY_SONG
+// #define SONG_TEST_SONG
 
 // DEFINES ****************************************************************************************
 #define PRINT_FLAG 1

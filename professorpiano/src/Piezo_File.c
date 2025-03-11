@@ -134,7 +134,7 @@ const char *GetNoteString(Note_t note)
 };
 
 // ************************************************************************************************
-
+#ifndef PIEZO
 int Check_BiologicalError(uint32_t currentTime)
 {
     // Check if the ring finger and pinky were pressed within the time window
@@ -338,6 +338,7 @@ int main(void)
 #endif // PIEZO
 }
 #endif // EXCLUDE_MAIN
+#endif
 
 /*
 int main(void)

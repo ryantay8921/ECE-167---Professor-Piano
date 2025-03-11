@@ -259,7 +259,7 @@
  {
     I2C_ScanBus();
      TIMER_Init(); // Initialize timer module for delay functions.
-     if (I2C_Init() != SUCCESS)
+     if (I2C_Init_2() != SUCCESS)
      {
          printf("I2C initialization error\r\n");
          return ERROR;
@@ -267,12 +267,12 @@
  
      unsigned char byteReturn;
      // Delaying to ensure that successive programs do not glitch the sensor.
-     DelayMicros(1000000); 
+     DelayMicros_2(1000000); 
      
      // Reset the device to allow for device reflashing without communication
      // breakdowns (they're always the same )':).
      I2C_WriteReg_2(BNO055_ADDRESS_A, BNO055_SYS_TRIGGER_ADDR, 0x20);
-     DelayMicros(1000000); 
+     DelayMicros_2(1000000); 
  
      // Read chip ID to verify sensor connection.
      byteReturn = I2C_ReadRegister_2(BNO055_ADDRESS_A, BNO055_CHIP_ID_ADDR);
@@ -293,7 +293,7 @@
          OPERATION_MODE_CONFIG
      );
      // Delay between changing op modes > 19 msec.
-     DelayMicros(25000);
+     DelayMicros_2(25000);
      byteReturn = I2C_WriteReg_2(
          BNO055_ADDRESS_A,
          BNO055_PWR_MODE_ADDR,
@@ -324,7 +324,7 @@
          BNO055_PAGE0
      );
      // Set units.
-     DelayMicros(20000);
+     DelayMicros_2(20000);
      byteReturn = I2C_WriteReg_2(
          BNO055_ADDRESS_A,
          BNO055_UNIT_SEL_ADDR,
@@ -336,7 +336,7 @@
          BNO055_OPR_MODE_ADDR,
          OPERATION_MODE_AMG
      );
-     DelayMicros(30000);
+     DelayMicros_2(30000);
      return byteReturn;
  
  }
