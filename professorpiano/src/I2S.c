@@ -72,7 +72,7 @@ void HAL_I2S_MspInit(I2S_HandleTypeDef* hi2s) {
         
         if (HAL_DMA_Init(&hdma_spi2_tx) != HAL_OK)
         {
-            Error_Handler_2();
+            Error_Handler_3();
         }
         __HAL_LINKDMA(hi2s, hdmatx, hdma_spi2_tx);
     }
