@@ -185,7 +185,7 @@ Piezo_Init();
         // Process all fingers
         for (int i = 1; i < 6; i++)
         {
-            uint16_t peak = PiezoMovingPeakDetector(FINGER_PIN[i], (Finger_t)i, currentTime);
+            PiezoMovingPeakDetector(FINGER_PIN[i], (Finger_t)i, currentTime);
         }
 #endif // PIEZO_FREEPLAY
 
