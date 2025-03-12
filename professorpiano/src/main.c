@@ -13,6 +13,7 @@
 #include <Piezo_File.h>
 #include <math.h>
 #include <DFRobot.h>
+#include <Octave.h>
 
 // PINOUTS ******************************************************************************
 // #define PIEZO_R_INDEX_PIN ADC_1 // Pin 37 - Piezo Sensor (ADC_1)
@@ -27,7 +28,7 @@
 // #define WhiteKey 100
 // #define BlackKey 60
 // DEFINE TESTS *************************************************************************
-//  #define OCTAVE_TEST
+// #define OCTAVE_TEST
 
 // #define I2S_test
 // #define I2S
@@ -42,80 +43,6 @@
 
 // **************************************************************************************
 
-#ifdef OCTAVE_TEST
-
-#define OCTAVE_THRESHOLD_GYRO 90   // Change this to adjust sensitivity
-#define OCTAVE_THRESHOLD_ACCEL 800 // Adjust based on real-world testing
-#define DRIFT_CORRECTIONZ 0.00001  // Small drift correction
-
-#define DRIFT_CORRECTIONZ 0.00001 // Small drift correction
-#define DRIFT_CORRECTIONX 0.0001  // Small drift correction
-#define DRIFT_CORRECTIONY 0.00001 // Small drift correction
-#define KEY_THRESHOLD_GYRO 20
-
-#define SAMPLE_SIZE 10 // Reduced sample size for faster response
-#define DT 0.00001     // Time step in seconds
-
-// Arrays to store previous readings
-float gyroX_samples[SAMPLE_SIZE] = {0};
-float gyroY_samples[SAMPLE_SIZE] = {0};
-float gyroZ_samples[SAMPLE_SIZE] = {0};
-
-float prevXA = 0, prevXB = 0;// Store previous gyro readings
-float angleXA = 0, angleXB = 0;
-int sample_index = 0; // Renamed index to avoid conflict
-
-float trapezoidal_average(float *samples, float new_value)
-{
-    // Store the new value
-    samples[sample_index] = new_value;
-
-    // Compute average of previous and new value
-    float avg = (samples[(sample_index - 1 + SAMPLE_SIZE) % SAMPLE_SIZE] + new_value) * 0.5;
-
-    // Move to next index
-    sample_index = (sample_index + 1) % SAMPLE_SIZE;
-
-    return avg;
-}
-
-int currentOctave = 2; // Start in middle octave
-
-#define OCTAVE_CHANGE_COOLDOWN 300 // Cooldown in milliseconds
-#define OCTAVE_HYSTERESIS 50       // Prevents small oscillations from triggering changes
-
-int lastOctaveChangeTime = 0; // Store last change timestamp
-
-void updateOctave(float gyroX, float accelX)
-{
-    uint32_t currentTime = HAL_GetTick();
-    bool moveRight = (gyroX > OCTAVE_THRESHOLD_GYRO) || (accelX > OCTAVE_THRESHOLD_ACCEL);
-    bool moveLeft = (gyroX < -OCTAVE_THRESHOLD_GYRO) || (accelX < -OCTAVE_THRESHOLD_ACCEL);
-
-    if (currentTime - lastOctaveChangeTime > OCTAVE_CHANGE_COOLDOWN)
-    {
-        if (moveRight && !moveLeft)
-        {
-            if (currentOctave < 3)
-            {
-                currentOctave++;
-                printf("Octave Up! Current Octave: %d\n", currentOctave);
-                lastOctaveChangeTime = currentTime;
-            }
-        }
-        else if (moveLeft && !moveRight)
-        {
-            if (currentOctave > 1)
-            {
-                currentOctave--;
-                printf("Octave Down! Current Octave: %d\n", currentOctave);
-                lastOctaveChangeTime = currentTime;
-            }
-        }
-    }
-}
-#endif // OCTAVE_TEST
-
 #ifndef EXCLUDE_MAIN
 int main(void)
 {
@@ -124,7 +51,7 @@ int main(void)
     TIMER_Init();
     I2S_Init();
     BNO055_Init_2(BNO055_ADDRESS_A);
-    BNO055_Init_2(BNO055_ADDRESS_B);
+    // BNO055_Init_2(BNO055_ADDRESS_B);
     InitSineTable();
 
     // LCD_Init(); // Initialize LCD
@@ -152,35 +79,18 @@ int main(void)
 #endif
 
 #ifdef OCTAVE_TEST
-
     while (TRUE)
     {
-        float rawGyroXA = (BNO055_ReadGyroX_A() - 18.19) / 2.98;
-       // float rawGyroXB = (BNO055_ReadGyroX_B() - 18.19) / 2.98;
-        
-        float rawAccelXA = BNO055_ReadAccelX_A();
-       // float rawAccelXB = BNO055_ReadAccelX_B();
-
-        float filteredXA = trapezoidal_average(gyroX_samples, rawGyroXA) - DRIFT_CORRECTIONX * (HAL_GetTick());
-       // float filteredXB = trapezoidal_average(gyroX_samples, rawGyroXB) - DRIFT_CORRECTIONX * (HAL_GetTick());
-
-        angleXA += ((filteredXA + prevXA) * 0.5 * DT);
-       // angleXB += ((filteredXB + prevXB) * 0.5 * DT);
-
-        prevXA = filteredXA;
-      //  prevXB = filteredXB;
-
-        updateOctave(angleXA, rawAccelXA);
-       // updateOctave(angleXB, rawAccelXB);
+        updateOctave(BNO055_ADDRESS_A);
+        updateOctave(BNO055_ADDRESS_B);
 
     }
-
 
 #endif // OCTAVE_TEST
 
 #ifdef PIEZO
 #ifdef PIEZO_CALIBRATE
-Piezo_Init();
+    Piezo_Init();
 #endif // PIEZO_CALIBRATE
 
     while (1)
