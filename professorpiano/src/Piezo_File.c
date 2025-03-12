@@ -384,29 +384,20 @@ void SET_LEDS(const char *note) {
     }
 }
 
-#if defined(SONG_TEST_SONG) || defined(HAPPY_BIRTHDAY_SONG)
 int Happy_Birthday()
 {
     HAL_Delay(500);
     printf("Welcome to the song! Please press any note\n");
-#ifdef HAPPY_BIRTHDAY_SONG
-    const int Song_Length = sizeof(HAPPY_BIRTHDAY) / sizeof(HAPPY_BIRTHDAY[0]);
-#endif // HAPPY_BIRTHDAY_SONG
-
-#ifdef SONG_TEST_SONG
+    // const int Song_Length = sizeof(HAPPY_BIRTHDAY) / sizeof(HAPPY_BIRTHDAY[0]);
     const int Song_Length = sizeof(SONG_TEST2) / sizeof(SONG_TEST2[0]);
-#endif // SONG_TEST_SONG
+
     int current_note_index = 0;
 
     while (current_note_index < Song_Length)
     {
-#ifdef HAPPY_BIRTHDAY_SONG
-        const char *expected_note = HAPPY_BIRTHDAY[current_note_index];
-#endif // HAPPY_BIRTHDAY_SONG
-
-#ifdef SONG_TEST_SONG
+        // const char *expected_note = HAPPY_BIRTHDAY[current_note_index];
         const char *expected_note = SONG_TEST2[current_note_index];
-#endif // SONG_TEST_SONG
+
         printf("Play the next note: %s\n", expected_note);
 
         SET_LEDS(expected_note); // Set the LED for the current note
@@ -470,7 +461,6 @@ int Happy_Birthday()
     printf("Congratulations! You played the entire song!\n");
     return 0;
 }
-#endif // SONG_TEST_SONG || HAPPY_BIRTHDAY_SONG
 
 #ifdef EXCLUDE_MAIN
 int main(void)
