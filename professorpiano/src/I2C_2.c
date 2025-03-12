@@ -249,7 +249,7 @@ void I2C_ScanBus_A(void)
     printf("Starting I2C_A scan...\r\n");
     HAL_StatusTypeDef ret;
     
-    for (uint8_t addr = 1; addr < 128; addr++)
+    for (uint8_t addr = 40; addr < 41; addr++)
     {
         // The STM32 HAL expects the 8-bit address, so we shift our 7-bit address by 1.
         // "Trials = 1" means we try once; "Timeout = 100" is 100ms per attempt (tweak as desired).
@@ -268,7 +268,7 @@ void I2C_ScanBus_B(void)
     printf("Starting I2C_B scan...\r\n");
     HAL_StatusTypeDef ret;
     
-    for (uint8_t addr = 1; addr < 128; addr++)
+    for (uint8_t addr = 41; addr < 41; addr++)
     {
         // The STM32 HAL expects the 8-bit address, so we shift our 7-bit address by 1.
         // "Trials = 1" means we try once; "Timeout = 100" is 100ms per attempt (tweak as desired).

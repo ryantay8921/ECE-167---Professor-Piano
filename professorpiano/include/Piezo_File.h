@@ -1,8 +1,8 @@
 /*
- *   File: Piezo_File.c
- *   Author: Cole Schreiner
- *   Date Created: 3/6/2025
- *   Description:
+ * *  File: Piezo_File.c
+ @a   Author: Cole Schreiner
+ @f   Date Created: 3/6/2025
+ @d   Description:
  *      State Machine for the Piezo sensor.
  *      It will switch between states depending on if the correct note is being played for given a song.
  *      Correct note is determined by the state machine expecting a specific finger to play white or black keys.
@@ -32,41 +32,46 @@ Alternatively, I might just use a function for the song instead of a state machi
 #include <string.h>
 #include <timers.h>
 #include <leds.h>
+#include <math.h>
+#include <NoteFrequencies.h>
 
 // DEFINE TESTS ***********************************************************************************
-//#define EXCLUDE_MAIN
-//#define PIEZO
+#define EXCLUDE_MAIN
+#define PIEZO
+// #define PIEZO_CALIBRATE
 // #define PIEZO_TELEPLOT
-#define PIEZO_FREEPLAY
+// #define PIEZO_FREEPLAY
+
+#define STATE_MACHINE
 
 // #define HAPPY_BIRTHDAY_SONG
 #define SONG_TEST_SONG
 
-// #define BIOLOGICAL_ERROR_FUNCTION
-
 // DEFINES ****************************************************************************************
-#define PRINT_FLAG 1
-
+#define PRINT_FLAG 0
 #define SLOW_PRINTING 100
 
-#define Index_WhiteKey 85
-#define Index_BlackKey 60
+#ifndef PIEZO_CALIBRATE
+#define Calibrate_Thumb_BlackKey 58
+#define Calibrate_Thumb_WhiteKey 100
 
-#define Middle_WhiteKey 120
-#define Middle_BlackKey 30
+#define Calibrate_Index_BlackKey 65
+#define Calibrate_Index_WhiteKey 150
 
-#define Ring_WhiteKey 100
-#define Ring_BlackKey 30
+#define Calibrate_Middle_BlackKey 72
+#define Calibrate_Middle_WhiteKey 300
 
-#define Pinky_WhiteKey 100
-#define Pinky_BlackKey 25
+#define Calibrate_Ring_BlackKey 70
+#define Calibrate_Ring_WhiteKey 170
 
-#define Thumb_WhiteKey 70
-#define Thumb_BlackKey 25
+#define Calibrate_Pinky_BlackKey 55
+#define Calibrate_Pinky_WhiteKey 100
+#endif // PIEZO_CALIBRATE
 
-#define NOISE_THRESHOLD 20
+#define NOISE_THRESHOLD 30
 
 // PINOUTS ****************************************************************************************
+
 #define PIEZO_R_THUMB_PIN ADC_0  // Pin 36 - Piezo Sensor (ADC_0)
 #define PIEZO_R_INDEX_PIN ADC_1  // Pin 37 - Piezo Sensor (ADC_1)
 #define PIEZO_R_MIDDLE_PIN ADC_2 // Pin 38 - Piezo Sensor (ADC_2)
@@ -74,11 +79,13 @@ Alternatively, I might just use a function for the song instead of a state machi
 #define PIEZO_R_PINKY_PIN ADC_4  // Pin 40 - Piezo Sensor (ADC_4)
 
 // LEDS (on board LEDs for now)
-#define LED_THUMB_PIN   00000001
-#define LED_INDEX_PIN   00000010
-#define LED_MIDDLE_PIN  00000100
-#define LED_RING_PIN    00001000
-#define LED_PINKY_PIN   00010000
+#define LED_THUMB_PIN   0b00000001
+#define LED_INDEX_PIN   0b00000010
+#define LED_MIDDLE_PIN  0b00000100
+#define LED_RING_PIN    0b00001000
+#define LED_PINKY_PIN   0b00010000
+#define LED_ALL_PINS    0b11111111
+#define LED_OFF_PINS    0b00000000
 // GLOBAL VARIABLES *******************************************************************************
 
 // TYPEDEFS ***************************************************************************************
@@ -91,6 +98,7 @@ typedef enum
     Ring = 4,
     Pinky = 5
 } Finger_t;
+
 
 typedef enum
 {
@@ -118,52 +126,52 @@ typedef enum
 // LOOKUP TABLES **********************************************************************************
 extern const Note_t NOTE_MAP[5][2];
 extern const char *HAPPY_BIRTHDAY[];
-// extern const char *SONG_TEST[];
+extern const char *SONG_TEST[];
+extern const char *SONG_TEST2[];
+extern const char *GetNoteString(Note_t note);
+extern const uint8_t FINGER_PIN[6];
+extern const uint8_t LED_PIN[6];
 // FUNCTION PROTOTYPES ****************************************************************************
+/**
+ * @brief Measures key press thresholds for a given finger.
+ * @param finger The finger being used.
+ * @param blackKeyThreshold Pointer to store the black key threshold.
+ * @param whiteKeyThreshold Pointer to store the white key threshold.
+ */
+void MeasureKeyPressThresholds(Finger_t finger, uint16_t *blackKeyThreshold, uint16_t *whiteKeyThreshold);
 
-/* 
-    Author: Cole Schreiner
-    Function: PiezoMovingPeakDetector
-    Description: 
-        This function will take in the Piezo reading and the finger that is being pressed.
-        It will then determine if the finger is pressing a white or black key.
-        If the finger is not pressing a key, it will return 0.
-*/
+/**
+ * @brief Sets the LEDs to indicate the played note.
+ */
+void SET_LEDS(const char *note);
+
+/**
+ * @brief Initializes the Piezo sensor, setting baselines and thresholds for each finger.
+ */
+void Piezo_Init(void);
+
+/**
+ * @brief Detects peaks in Piezo readings and determines key presses.
+ * @param Piezo_Read The current Piezo sensor reading.
+ * @param finger The finger being used for pressing.
+ * @param currentTime The current system time.
+ * @return The detected peak value or 0 if no valid peak is found.
+ */
 uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t currentTime);
 
-/* 
-    Author: Cole Schreiner
-    Function: WhiteOrBlackKey
-    Description: 
-        This function will take in the Piezo reading and the finger that is being pressed.
-        It will then determine if the finger is pressing a white or black key.
-        If the finger is not pressing a key, it will return -1.
-*/
+/**
+ * @brief Determines whether a pressed key is a white or black key.
+ * @param PiezoPeak The detected peak value.
+ * @param finger The finger being used for pressing.
+ * @return 1 if a white key is pressed, 0 for a black key, and -1 if no key is detected.
+ */
 int WhiteOrBlackKey(int PiezoPeak, Finger_t finger);
 
-/* 
-    Author: Cole Schreiner
-    Function: Happy_Birthday
-    Description: 
-        This function will teach the user how to play Happy Birthday.
-        It will say what note to play and what finger to use.
-        It will then wait for the user to play the note.
-        If the user plays the correct note, it will move to the next note.
-        If the user plays the wrong note, it will say "Try again" and wait to move on.
-*/
-int Happy_Birthday();
+/**
+ * @brief Guides the user in playing Happy Birthday by detecting correct notes.
+ * @return 1 if the song is completed, 0 if still in progress.
+ */
+int Happy_Birthday(void);
 
-/* 
-    Author: Cole Schreiner
-    Function: Check_BiologicalError
-    Description: 
-        This function will check if the ring finger and pinky were pressed within the time window.
-        If they were, it will prioritize the pinky.
-        This is because most humans (including myself) are unable to curl their pinky without also curling their ring finger.
-        This function will help ignore the ring finger when the pinky is pressed.
-        Prioritize Pinky
-        ***** Might be unnecessary and i can just fix with hardware *****
-*/
-int Check_BiologicalError(uint32_t currentTime);
 
 // ************************************************************************************************

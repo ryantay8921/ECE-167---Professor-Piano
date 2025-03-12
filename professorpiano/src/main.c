@@ -122,7 +122,8 @@ int main(void)
     ADC_Init();
     TIMER_Init();
     I2S_Init();
-    // BNO055_Init_2(BNO055_ADDRESS_A);
+    BNO055_Init_2(BNO055_ADDRESS_A);
+    HAL_Delay(1);
     BNO055_Init_2(BNO055_ADDRESS_B);
     InitSineTable();
     if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)i2sTxBuffer, AUDIO_BUFFER_SIZE) != HAL_OK)
@@ -135,15 +136,8 @@ int main(void)
     startVoice(2, 392.0f, 0.3f);
     while (1)
     {
-        // int rawX_A =  BNO055_ReadAccelX_2(BNO055_ADDRESS_A);
-        // printf("A: %d\n", rawX_A);
-        // int rawX_B =  BNO055_ReadAccelX_2(BNO055_ADDRESS_B);        
-        // printf("B: %d\n", rawX_B);
-        // printf("A: %d B: %d\n", rawX_A, rawX_B);
-        // printf("A: X: %d, Y: %d, Z: %d;B: X: %d, Y:%d, Z:%d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A),BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A), BNO055_ReadAccelX_2(BNO055_ADDRESS_B), BNO055_ReadAccelY_2(BNO055_ADDRESS_B), BNO055_ReadAccelZ_2(BNO055_ADDRESS_B));
-        // printf("A: X: %d, Y: %d, Z: %d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A), BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A));
-        printf("B: X: %d, Y:%d, Z:%d\n",BNO055_ReadAccelX_2(BNO055_ADDRESS_B), BNO055_ReadAccelY_2(BNO055_ADDRESS_B), BNO055_ReadAccelZ_2(BNO055_ADDRESS_B));
-        HAL_Delay(250);
+        printf("A: X: %d, Y: %d, Z: %d;B: X: %d, Y:%d, Z:%d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A),BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A), BNO055_ReadAccelX_2(BNO055_ADDRESS_B), BNO055_ReadAccelY_2(BNO055_ADDRESS_B), BNO055_ReadAccelZ_2(BNO055_ADDRESS_B));
+        HAL_Delay(100);
     }
 #endif
 

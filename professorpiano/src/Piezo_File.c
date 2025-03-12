@@ -49,6 +49,29 @@ Alternatively, I might just use a function for the song instead of a state machi
 volatile uint16_t PiezoPeak = 0;                                                                 // Current peak value for peak detection or moving average
 static uint32_t lastPressTime[5] = {UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX}; // Last press time for each finger
 static int validPeakDetected = 0;                                                                // Flag to indicate a valid peak
+
+// Global variables to store calibrated finger thresholds
+#ifdef PIEZO_CALIBRATE
+static uint16_t Calibrate_Thumb_BlackKey = 0;
+static uint16_t Calibrate_Thumb_WhiteKey = 0;
+static uint16_t Calibrate_Index_BlackKey = 0;
+static uint16_t Calibrate_Index_WhiteKey = 0;
+static uint16_t Calibrate_Middle_BlackKey = 0;
+static uint16_t Calibrate_Middle_WhiteKey = 0;
+static uint16_t Calibrate_Ring_BlackKey = 0;
+static uint16_t Calibrate_Ring_WhiteKey = 0;
+static uint16_t Calibrate_Pinky_BlackKey = 0;
+static uint16_t Calibrate_Pinky_WhiteKey = 0;
+#endif // PIEZO_CALIBRATE
+
+// static uint16_t NOISE_THRESHOLD = 30;
+
+// static uint16_t Thumb_Baseline = 0;
+// static uint16_t Index_Baseline = 0;
+// static uint16_t Middle_Baseline = 0;
+// static uint16_t Ring_Baseline = 0;
+// static uint16_t Pinky_Baseline = 0;
+
 // TYPEDEFS ***************************************************************************************
 
 // LOOKUP TABLES **********************************************************************************
@@ -117,8 +140,7 @@ const char *SONG_TEST2[] =
         "F",
         "G",
         "G",
-        "G"
-    };
+        "G"};
 
 const char *GetNoteString(Note_t note)
 {
@@ -153,20 +175,102 @@ const char *GetNoteString(Note_t note)
     }
 };
 
+
+const uint8_t FINGER_PIN[6] = {
+    [Thumb] = ADC_0,  // Thumb = 1
+    [Index] = ADC_1,  // Index = 2
+    [Middle] = ADC_2, // Middle = 3
+    [Ring] = ADC_3,   // Ring = 4
+    [Pinky] = ADC_4   // Pinky = 5
+};
+
+const uint8_t LED_PIN[6] = {
+    [Thumb] = LED_THUMB_PIN,   // Thumb = 1
+    [Index] = LED_INDEX_PIN,   // Index = 2
+    [Middle] = LED_MIDDLE_PIN, // Middle = 3
+    [Ring] = LED_RING_PIN,     // Ring = 4
+    [Pinky] = LED_PINKY_PIN    // Pinky = 5
+};
 // ************************************************************************************************
-#ifdef BIOLGICAL_ERROR_FUNCTION
-int Check_BiologicalError(uint32_t currentTime)
+
+// Function to measure key press thresholds for a specific finger
+void MeasureKeyPressThresholds(Finger_t finger, uint16_t *blackKeyThreshold, uint16_t *whiteKeyThreshold)
 {
-    // Check if the ring finger and pinky were pressed within the time window
-    if (lastPressTime[Ring] != UINT32_MAX && lastPressTime[Pinky] != UINT32_MAX && // Ensure timestamps are initialized
-        (currentTime - lastPressTime[Ring]) <= PRIORITY_TIME_WINDOW &&
-        (currentTime - lastPressTime[Pinky]) <= PRIORITY_TIME_WINDOW)
+    HAL_Delay(200); // Small delay before starting the calibration
+    printf("---------------------------------------------------------------\n");
+    printf("Calibrating finger %d...\n", finger);
+
+    uint32_t currentTime = HAL_GetTick(); // Get the current time for peak detection
+
+    // Measure soft presses (BlackKey threshold)
+    printf("Perform 3 soft presses for finger %d...\n", finger);
+    uint16_t softPressSum = 0;
+    for (int i = 0; i < 3; i++)
     {
-        return 1; // Prioritize pinky
+        printf("Press finger %d softly...\n", finger);
+
+        uint16_t peak = 0;
+        while (peak == 0) // Wait for a valid peak
+        {
+            uint16_t adcValue = ADC_Read(FINGER_PIN[finger]);
+            peak = PiezoMovingPeakDetector(adcValue, finger, currentTime);
+            HAL_Delay(10); // Small delay to avoid busy-waiting
+        }
+
+        softPressSum += peak;
+        printf("Soft press %d: %d\n", i + 1, peak);
+        HAL_Delay(100); // Small delay between presses
     }
-    return 0; // No prioritization needed
+    *blackKeyThreshold = softPressSum / 3; // Calculate average
+    printf("---------------------------------------------------------------\n");
+
+    // Measure hard presses (WhiteKey threshold)
+    printf("Perform 3 hard presses for finger %d...\n", finger);
+    uint16_t hardPressSum = 0;
+    for (int i = 0; i < 3; i++)
+    {
+        printf("Press finger %d firmly...\n", finger);
+
+        uint16_t peak = 0;
+        while (peak == 0) // Wait for a valid peak
+        {
+            uint16_t adcValue = ADC_Read(FINGER_PIN[finger]);
+            peak = PiezoMovingPeakDetector(adcValue, finger, currentTime);
+            HAL_Delay(10); // Small delay to avoid busy-waiting
+        }
+
+        hardPressSum += peak;
+        printf("Hard press %d: %d\n", i + 1, peak);
+        HAL_Delay(100); // Small delay between presses
+    }
+    *whiteKeyThreshold = hardPressSum / 3; // Calculate average
+
+    printf("Finger %d calibration complete: BlackKey = %d, WhiteKey = %d\n", finger, *blackKeyThreshold, *whiteKeyThreshold);
 }
-#endif // BIOLGICAL_ERROR_FUNCTION
+
+// Main initialization function
+#ifdef PIEZO_CALIBRATE
+void Piezo_Init()
+{
+    HAL_Delay(1000);
+
+    // Calibrate thresholds for each finger
+    MeasureKeyPressThresholds(Thumb, &Calibrate_Thumb_BlackKey, &Calibrate_Thumb_WhiteKey);
+    MeasureKeyPressThresholds(Index, &Calibrate_Index_BlackKey, &Calibrate_Index_WhiteKey);
+    MeasureKeyPressThresholds(Middle, &Calibrate_Middle_BlackKey, &Calibrate_Middle_WhiteKey);
+    MeasureKeyPressThresholds(Ring, &Calibrate_Ring_BlackKey, &Calibrate_Ring_WhiteKey);
+    MeasureKeyPressThresholds(Pinky, &Calibrate_Pinky_BlackKey, &Calibrate_Pinky_WhiteKey);
+
+    printf("Calibration complete!\n");
+    printf("BlackKey Thresholds: Thumb = %d, Index = %d, Middle = %d, Ring = %d, Pinky = %d\n",
+           Calibrate_Thumb_BlackKey, Calibrate_Index_BlackKey, Calibrate_Middle_BlackKey, Calibrate_Ring_BlackKey, Calibrate_Pinky_BlackKey);
+    printf("WhiteKey Thresholds: Thumb = %d, Index = %d, Middle = %d, Ring = %d, Pinky = %d\n",
+           Calibrate_Thumb_WhiteKey, Calibrate_Index_WhiteKey, Calibrate_Middle_WhiteKey, Calibrate_Ring_WhiteKey, Calibrate_Pinky_WhiteKey);
+    printf("---------------------------------------------------------------\n");
+    printf("---------------------------------------------------------------\n");
+}
+#endif // PIEZO_CALIBRATE
+
 
 uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t currentTime)
 {
@@ -200,19 +304,6 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
         // Update last press time for this finger
         lastPressTime[finger] = currentTime;
 
-#ifdef BIOLOGICAL_ERROR_FUNCTION
-        // Check if I need to ignore the ring finger
-        if (Check_BiologicalError(currentTime) && (finger == Ring))
-        {
-            // // Ignore the ring finger
-            // if (PRINT_FLAG)
-            // {
-            //     printf("Ignoring Ring Finger due to biological error\n");
-            // }
-            return 0;
-        }
-#endif // BIOLOGICAL_ERROR_FUNCTION
-
         // Process the peak right away
         KeyType_t keyType = WhiteOrBlackKey(finalPeak, finger);
         if ((keyType == 0) || (keyType == 1))
@@ -235,14 +326,14 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
 
 int WhiteOrBlackKey(int PiezoPeak, Finger_t finger)
 {
-    if (PiezoPeak > Index_WhiteKey)
+    if (PiezoPeak > Calibrate_Index_WhiteKey)
     {
         // printf("White Key Pressed (Peak: %d)\n", PiezoPeak);
         // PiezoPeak = 0;
         validPeakDetected = 1;
         return WHITE_KEY;
     }
-    else if ((PiezoPeak > Index_BlackKey) && (PiezoPeak < Index_WhiteKey))
+    else if ((PiezoPeak > Calibrate_Index_BlackKey) && (PiezoPeak < Calibrate_Index_WhiteKey))
     {
         // printf("Black Key Pressed (Peak: %d)\n", PiezoPeak);
         // PiezoPeak = 0;
@@ -260,7 +351,37 @@ int WhiteOrBlackKey(int PiezoPeak, Finger_t finger)
     }
 }
 
-#ifndef PIEZO_FREEPLAY
+void SET_LEDS(const char *note) {
+    // Determine which finger corresponds to the note
+    Finger_t finger = Unknown;
+    KeyType_t keyType = INVALID_KEY;
+
+    // Search the NOTE_MAP table for the note
+    for (int i = 0; i < 5; i++) {
+        for (int j = 0; j < 2; j++) {
+            const char *mappedNote = GetNoteString(NOTE_MAP[i][j]);
+            if (strcmp(mappedNote, note) == 0) {
+                finger = (Finger_t)(i + 1); // Fingers are 1-5
+                keyType = (KeyType_t)j;      // 0 for white key, 1 for black key
+                break;
+            }
+        }
+        if (finger != Unknown) {
+            break;
+        }
+    }
+
+    // Set the LED for the corresponding finger
+    if (finger != Unknown) {
+        uint8_t ledPin = LED_PIN[finger];
+        set_leds(ledPin); // Turn on the LED for the finger
+        // printf("LED for finger %d (note %s) is ON\n", finger, note);
+    } else {
+        set_leds(0); // Turn off all LEDs if the note is invalid
+        // printf("Invalid note: %s\n", note);
+    }
+}
+
 int Happy_Birthday()
 {
     HAL_Delay(500);
@@ -284,6 +405,8 @@ int Happy_Birthday()
         const char *expected_note = SONG_TEST2[current_note_index];
 #endif // SONG_TEST_SONG
         printf("Play the next note: %s\n", expected_note);
+
+        SET_LEDS(expected_note); // Set the LED for the current note
 
         // Wait for the correct note to be played
         int correct_note_played = 0;
@@ -338,7 +461,6 @@ int Happy_Birthday()
     printf("Congratulations! You played the entire song!\n");
     return 0;
 }
-#endif // PIEZO_FREEPLAY
 
 #ifdef EXCLUDE_MAIN
 int main(void)
@@ -346,50 +468,46 @@ int main(void)
     BOARD_Init();
     ADC_Init();
     TIMER_Init();
+    LEDS_Init();
+
+#ifdef PIEZO_CALIBRATE
+    Piezo_Init();
+#endif // PIEZO_CALIBRATE
+
 #ifdef PIEZO
     // int i = 0;
 
     while (1)
     {
-        uint32_t currentTime = TIMERS_GetMilliSeconds();
-
-#ifndef PIEZO_TELEPLOT
-        // Read all fingers
-        uint16_t Piezo_Read_Index[5] = {
-            ADC_Read(PIEZO_R_THUMB_PIN),
-            ADC_Read(PIEZO_R_INDEX_PIN),
-            ADC_Read(PIEZO_R_MIDDLE_PIN),
-            ADC_Read(PIEZO_R_RING_PIN),
-            ADC_Read(PIEZO_R_PINKY_PIN)};
-#endif // PIEZO_TELEPLOT
 
 #ifdef PIEZO_FREEPLAY
+
+        uint32_t currentTime = TIMERS_GetMilliSeconds();
         // PiezoMovingPeakDetector(Piezo_Read_Index);
 
         // Process all fingers
         for (int i = 1; i < 6; i++)
         {
-            uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i, currentTime);
+            uint16_t peak = PiezoMovingPeakDetector(FINGER_PIN[i], (Finger_t)i, currentTime);
         }
 #endif // PIEZO_FREEPLAY
 
 #ifdef PIEZO_TELEPLOT
-        uint32_t Piezo_Read_Thumb = ADC_Read(PIEZO_R_THUMB_PIN);
-        uint32_t Piezo_Read_Index = ADC_Read(PIEZO_R_INDEX_PIN);
-        uint32_t Piezo_Read_Middle = ADC_Read(PIEZO_R_MIDDLE_PIN);
-        uint32_t Piezo_Read_Ring = ADC_Read(PIEZO_R_RING_PIN);
-        uint32_t Piezo_Read_Pinky = ADC_Read(PIEZO_R_PINKY_PIN);
 
-        printf(">Thumb:%d\n", Piezo_Read_Thumb);
-        printf(">Index:%d\n", Piezo_Read_Index);
-        printf(">Middle:%d\n", Piezo_Read_Middle);
-        printf(">Ring:%d\n", Piezo_Read_Ring);
-        printf(">Pinky:%d\n", Piezo_Read_Pinky);
+        printf(">Thumb:%d\n", ADC_Read(PIEZO_R_THUMB_PIN));
+        printf(">Index:%d\n", ADC_Read(PIEZO_R_INDEX_PIN));
+        printf(">Middle:%d\n", ADC_Read(PIEZO_R_MIDDLE_PIN));
+        printf(">Ring:%d\n", ADC_Read(PIEZO_R_RING_PIN));
+        printf(">Pinky:%d\n", ADC_Read(PIEZO_R_PINKY_PIN));
 #endif // PIEZO_TELEPLOT
 
-#ifndef PIEZO_FREEPLAY
+#if defined(SONG_TEST_SONG) || defined(HAPPY_BIRTHDAY_SONG)
         Happy_Birthday();
-#endif // PIEZO_FREEPLAY
+#endif // SONG_TEST_SONG || HAPPY_BIRTHDAY_SONG
+
+#ifdef STATE_MACHINE
+
+#endif // STATE_MACHINE
 
         HAL_Delay(20);
         // i++;
@@ -397,6 +515,7 @@ int main(void)
 #endif // PIEZO
 }
 #endif // EXCLUDE_MAIN
+<<<<<<< HEAD
 
 /*
 int main(void)
@@ -420,3 +539,5 @@ int main(void)
         ;
 }
  */
+=======
+>>>>>>> 43f04469f18780c35b8fd8240ccf1c11f19c20ec
