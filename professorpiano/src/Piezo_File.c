@@ -434,7 +434,6 @@ int Happy_Birthday()
 
         while (!correct_note_played)
         {
-            STARTSOUNDTIME = TIMERS_GetMilliSeconds();
             uint32_t currentTime = TIMERS_GetMilliSeconds();
             // Read all fingers
             uint16_t Piezo_Read_Index[5] =
@@ -450,7 +449,7 @@ int Happy_Birthday()
             {
                 validPeakDetected = 0;
                 uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i, currentTime);
-                if ((peak > 0) && (validPeakDetected == 1))
+                if ((peak > NOISE_THRESHOLD) && (validPeakDetected == 1))
                 // if (validPeakDetected == 1)
                 {
                     // Check if the played note matches the expected note
@@ -467,6 +466,7 @@ int Happy_Birthday()
                             Note_t note = NOTE_MAP[i][keyType];
                             uint8_t octave = 4; // Assuming octave 4 for simplicity
                             frequency = GetNoteFrequency(note, octave);
+                            STARTSOUNDTIME = TIMERS_GetMilliSeconds();
 
                             if ((TIMERS_GetMilliSeconds() - STARTSOUNDTIME) > SOUND_DURATION)
                             {
