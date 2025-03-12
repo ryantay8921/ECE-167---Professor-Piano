@@ -31,7 +31,7 @@ void I2S_Init(void) {
     memset(i2sTxBuffer, 0, sizeof(i2sTxBuffer));
 
     if (HAL_I2S_Init(&hi2s1) != HAL_OK) {
-        Error_Handler_2();
+        Error_Handler_3();
     }
 }
 // I2S MSP Initialization (GPIO and clock setup)
