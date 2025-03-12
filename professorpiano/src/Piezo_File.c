@@ -66,14 +66,9 @@ static uint16_t Calibrate_Pinky_BlackKey = 0;
 static uint16_t Calibrate_Pinky_WhiteKey = 0;
 #endif // HARDCODED
 
-// static uint16_t NOISE_THRESHOLD = 30;
-
-// static uint16_t Thumb_Baseline = 0;
-// static uint16_t Index_Baseline = 0;
-// static uint16_t Middle_Baseline = 0;
-// static uint16_t Ring_Baseline = 0;
-// static uint16_t Pinky_Baseline = 0;
-
+static uint32_t STARTSOUNDTIME = 0;    // Time when the sound started
+// static uint32_t STOPSOUNDTIME = 0;     // Time when the sound ended
+static uint32_t SOUND_DURATION = 3000; // Duration of the sound
 // TYPEDEFS ***************************************************************************************
 
 // LOOKUP TABLES **********************************************************************************
@@ -177,7 +172,6 @@ const char *GetNoteString(Note_t note)
     }
 };
 
-
 const uint8_t FINGER_PIN[6] = {
     [Thumb] = ADC_0,  // Thumb = 1
     [Index] = ADC_1,  // Index = 2
@@ -210,12 +204,13 @@ const float NOTE_FREQUENCIES[NUM_OCTAVES][NUM_NOTES] = {
     // Octave 6
     {1046.50f, 1108.73f, 1174.66f, 1244.51f, 1318.51f, 1396.91f, 1479.98f, 1567.98f, 1661.22f, 1760.00f, 1864.66f, 1975.53f},
     // Octave 7
-    {2093.00f, 2217.46f, 2349.32f, 2489.02f, 2637.02f, 2793.83f, 2959.96f, 3135.96f, 3322.44f, 3520.00f, 3729.31f, 3951.07f}
-};
+    {2093.00f, 2217.46f, 2349.32f, 2489.02f, 2637.02f, 2793.83f, 2959.96f, 3135.96f, 3322.44f, 3520.00f, 3729.31f, 3951.07f}};
 // ************************************************************************************************
 // Function to get the frequency of a note at a given octave
-static float GetNoteFrequency(Note_t note, uint8_t octave) {
-    if (octave >= NUM_OCTAVES || note < Note_C || note > Note_B) {
+static float GetNoteFrequency(Note_t note, uint8_t octave)
+{
+    if (octave >= NUM_OCTAVES || note < Note_C || note > Note_B)
+    {
         return 0.0f; // Invalid octave or note
     }
     return NOTE_FREQUENCIES[octave][note - 1]; // Note_C is index 0 in the table
@@ -376,32 +371,40 @@ int WhiteOrBlackKey(int PiezoPeak, Finger_t finger)
     }
 }
 
-void SET_LEDS(const char *note) {
+void SET_LEDS(const char *note)
+{
     // Determine which finger corresponds to the note
     Finger_t finger = Unknown;
     // KeyType_t keyType = INVALID_KEY;
 
     // Search the NOTE_MAP table for the note
-    for (int i = 0; i < 5; i++) {
-        for (int j = 0; j < 2; j++) {
+    for (int i = 0; i < 5; i++)
+    {
+        for (int j = 0; j < 2; j++)
+        {
             const char *mappedNote = GetNoteString(NOTE_MAP[i][j]);
-            if (strcmp(mappedNote, note) == 0) {
+            if (strcmp(mappedNote, note) == 0)
+            {
                 finger = (Finger_t)(i + 1); // Fingers are 1-5
                 // keyType = (KeyType_t)j;      // 0 for white key, 1 for black key
                 break;
             }
         }
-        if (finger != Unknown) {
+        if (finger != Unknown)
+        {
             break;
         }
     }
 
     // Set the LED for the corresponding finger
-    if (finger != Unknown) {
+    if (finger != Unknown)
+    {
         uint8_t ledPin = LED_PIN[finger];
         set_leds(ledPin); // Turn on the LED for the finger
         // printf("LED for finger %d (note %s) is ON\n", finger, note);
-    } else {
+    }
+    else
+    {
         set_leds(0); // Turn off all LEDs if the note is invalid
         // printf("Invalid note: %s\n", note);
     }
@@ -431,6 +434,7 @@ int Happy_Birthday()
 
         while (!correct_note_played)
         {
+            STARTSOUNDTIME = TIMERS_GetMilliSeconds();
             uint32_t currentTime = TIMERS_GetMilliSeconds();
             // Read all fingers
             uint16_t Piezo_Read_Index[5] =
@@ -463,7 +467,17 @@ int Happy_Birthday()
                             Note_t note = NOTE_MAP[i][keyType];
                             uint8_t octave = 4; // Assuming octave 4 for simplicity
                             frequency = GetNoteFrequency(note, octave);
-                            
+
+                            if ((TIMERS_GetMilliSeconds() - STARTSOUNDTIME) > SOUND_DURATION)
+                            {
+                                startVoice(0, frequency, 0.5f); // Start the voice with the calculated frequency
+                                printf("PLAYING NOTE\n");
+                            }
+                            else
+                            {
+                                stopVoice(0); // Stop the voice if the duration is exceeded
+                                printf("STOPPING NOTE\n");
+                            }
                         }
                         else
                         {
@@ -493,46 +507,46 @@ int main(void)
     TIMER_Init();
     LEDS_Init();
 
-    #ifdef PIEZO
-    #ifdef PIEZO_CALIBRATE
+#ifdef PIEZO
+#ifdef PIEZO_CALIBRATE
     Piezo_Init();
-    #endif // PIEZO_CALIBRATE
-    
-        while (1)
+#endif // PIEZO_CALIBRATE
+
+    while (1)
+    {
+
+#ifdef PIEZO_FREEPLAY
+
+        uint32_t currentTime = TIMERS_GetMilliSeconds();
+        // PiezoMovingPeakDetector(Piezo_Read_Index);
+
+        // Process all fingers
+        for (int i = 1; i < 6; i++)
         {
-    
-    #ifdef PIEZO_FREEPLAY
-    
-            uint32_t currentTime = TIMERS_GetMilliSeconds();
-            // PiezoMovingPeakDetector(Piezo_Read_Index);
-    
-            // Process all fingers
-            for (int i = 1; i < 6; i++)
-            {
-                uint16_t peak = PiezoMovingPeakDetector(FINGER_PIN[i], (Finger_t)i, currentTime);
-            }
-    #endif // PIEZO_FREEPLAY
-    
-    #ifdef PIEZO_TELEPLOT
-    
-            printf(">Thumb:%d\n", ADC_Read(PIEZO_R_THUMB_PIN));
-            printf(">Index:%d\n", ADC_Read(PIEZO_R_INDEX_PIN));
-            printf(">Middle:%d\n", ADC_Read(PIEZO_R_MIDDLE_PIN));
-            printf(">Ring:%d\n", ADC_Read(PIEZO_R_RING_PIN));
-            printf(">Pinky:%d\n", ADC_Read(PIEZO_R_PINKY_PIN));
-    #endif // PIEZO_TELEPLOT
-    
-    #if defined(SONG_TEST_SONG) || defined(HAPPY_BIRTHDAY_SONG)
-            Happy_Birthday();
-    #endif // SONG_TEST_SONG || HAPPY_BIRTHDAY_SONG
-    
-    #ifdef STATE_MACHINE
-    
-    #endif // STATE_MACHINE
-    
-            HAL_Delay(20);
-            // i++;
+            uint16_t peak = PiezoMovingPeakDetector(FINGER_PIN[i], (Finger_t)i, currentTime);
         }
-    #endif // PIEZO
+#endif // PIEZO_FREEPLAY
+
+#ifdef PIEZO_TELEPLOT
+
+        printf(">Thumb:%d\n", ADC_Read(PIEZO_R_THUMB_PIN));
+        printf(">Index:%d\n", ADC_Read(PIEZO_R_INDEX_PIN));
+        printf(">Middle:%d\n", ADC_Read(PIEZO_R_MIDDLE_PIN));
+        printf(">Ring:%d\n", ADC_Read(PIEZO_R_RING_PIN));
+        printf(">Pinky:%d\n", ADC_Read(PIEZO_R_PINKY_PIN));
+#endif // PIEZO_TELEPLOT
+
+#if defined(SONG_TEST_SONG) || defined(HAPPY_BIRTHDAY_SONG)
+        Happy_Birthday();
+#endif // SONG_TEST_SONG || HAPPY_BIRTHDAY_SONG
+
+#ifdef STATE_MACHINE
+
+#endif // STATE_MACHINE
+
+        HAL_Delay(20);
+        // i++;
+    }
+#endif // PIEZO
 }
 #endif // EXCLUDE_MAIN
