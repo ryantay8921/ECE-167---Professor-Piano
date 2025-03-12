@@ -132,12 +132,13 @@ int main(void)
         Error_Handler_3();
     }
 #ifdef I2S
-    startVoice(0, 261.6f, 0.3f);
-    startVoice(1, 329.6f, 0.3f);
-    startVoice(2, 392.0f, 0.3f);
+    startVoice(0, 261.6f, 0.25f);
+    startVoice(1, 329.6f, 0.25f);
+    startVoice(2, 392.0f, 0.25f);
+    startVoice(3, 523.3f, 0.25f);
     while (1)
     {
-        printf("A: X: %d, Y: %d, Z: %d;B: X: %d, Y:%d, Z:%d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A),BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A), BNO055_ReadAccelX_2(BNO055_ADDRESS_B), BNO055_ReadAccelY_2(BNO055_ADDRESS_B), BNO055_ReadAccelZ_2(BNO055_ADDRESS_B));
+        printf("A: X: %d, Y: %d, Z: %d; B: X: %d, Y:%d, Z:%d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A),BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A), BNO055_ReadAccelX_2(BNO055_ADDRESS_B), BNO055_ReadAccelY_2(BNO055_ADDRESS_B), BNO055_ReadAccelZ_2(BNO055_ADDRESS_B));
         HAL_Delay(100);
     }
 #endif
