@@ -36,7 +36,7 @@ Alternatively, I might just use a function for the song instead of a state machi
 #include <NoteFrequencies.h>
 
 // DEFINE TESTS ***********************************************************************************
-#define EXCLUDE_MAIN
+// #define EXCLUDE_MAIN
 #define PIEZO
 // #define PIEZO_CALIBRATE
 // #define PIEZO_TELEPLOT
