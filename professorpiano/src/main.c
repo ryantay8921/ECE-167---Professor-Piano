@@ -124,6 +124,8 @@ int main(void)
     I2S_Init();
     BNO055_Init_A();
     InitSineTable();
+    LEDS_Init();
+
     if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)i2sTxBuffer, AUDIO_BUFFER_SIZE) != HAL_OK)
     {
         Error_Handler_3();
@@ -181,43 +183,43 @@ int main(void)
 #endif // OCTAVE_TEST
 
 #ifdef PIEZO
-    // int i = 0;
+#ifdef PIEZO_CALIBRATE
+Piezo_Init();
+#endif // PIEZO_CALIBRATE
 
     while (1)
     {
-        uint32_t currentTime = TIMERS_GetMilliSeconds();
-
-        // Read all fingers
-        uint16_t Piezo_Read_Index[5] = {
-            ADC_Read(PIEZO_R_THUMB_PIN),
-            ADC_Read(PIEZO_R_INDEX_PIN),
-            ADC_Read(PIEZO_R_MIDDLE_PIN),
-            ADC_Read(PIEZO_R_RING_PIN),
-            ADC_Read(PIEZO_R_PINKY_PIN)};
 
 #ifdef PIEZO_FREEPLAY
+
+        uint32_t currentTime = TIMERS_GetMilliSeconds();
         // PiezoMovingPeakDetector(Piezo_Read_Index);
 
         // Process all fingers
-        for (int i = 0; i < 5; i++)
+        for (int i = 1; i < 6; i++)
         {
-            uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i, currentTime);
+            uint16_t peak = PiezoMovingPeakDetector(FINGER_PIN[i], (Finger_t)i, currentTime);
         }
 #endif // PIEZO_FREEPLAY
 
 #ifdef PIEZO_TELEPLOT
-        printf(">Thumb:%d\n", Piezo_Read_Thumb);
-        printf(">Index:%d\n", Piezo_Read_Index);
-        printf(">Middle:%d\n", Piezo_Read_Middle);
-        printf(">Ring:%d\n", Piezo_Read_Ring);
-        printf(">Pinky:%d\n", Piezo_Read_Pinky);
+
+        printf(">Thumb:%d\n", ADC_Read(PIEZO_R_THUMB_PIN));
+        printf(">Index:%d\n", ADC_Read(PIEZO_R_INDEX_PIN));
+        printf(">Middle:%d\n", ADC_Read(PIEZO_R_MIDDLE_PIN));
+        printf(">Ring:%d\n", ADC_Read(PIEZO_R_RING_PIN));
+        printf(">Pinky:%d\n", ADC_Read(PIEZO_R_PINKY_PIN));
 #endif // PIEZO_TELEPLOT
 
-#ifdef HAPPY_BIRTHDAY
+#if defined(SONG_TEST_SONG) || defined(HAPPY_BIRTHDAY_SONG)
         Happy_Birthday();
-#endif // HAPPY_BIRTHDAY
+#endif // SONG_TEST_SONG || HAPPY_BIRTHDAY_SONG
 
-        // HAL_Delay(20);
+#ifdef STATE_MACHINE
+
+#endif // STATE_MACHINE
+
+        HAL_Delay(20);
         // i++;
     }
 #endif // PIEZO
