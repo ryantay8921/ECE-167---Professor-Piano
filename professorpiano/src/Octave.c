@@ -23,10 +23,11 @@ float trapezoidal_average(float *samples, float new_value)
 }
 
 // Octave change function
-void updateOctave()
+
+void updateOctave(int address)
 {
-    float rawGyroXA = (BNO055_ReadGyroX_2(BNO055_ADDRESS_A) - 18.19) / 2.98;
-    float accelX = BNO055_ReadAccelX_2(BNO055_ADDRESS_A);
+    float rawGyroXA = (BNO055_ReadGyroX_2(address) - 18.19) / 2.98;
+    float accelX = BNO055_ReadAccelX_2(address);
     float filteredXA = trapezoidal_average(gyroX_samples, rawGyroXA) - DRIFT_CORRECTIONX * HAL_GetTick();
     gyroX += ((filteredXA + prevXA) * 0.5 * DT);
     prevXA = filteredXA;

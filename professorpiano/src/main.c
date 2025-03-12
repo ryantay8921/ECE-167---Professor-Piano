@@ -27,7 +27,7 @@
 // #define WhiteKey 100
 // #define BlackKey 60
 // DEFINE TESTS *************************************************************************
-#define OCTAVE_TEST
+// #define OCTAVE_TEST
 
 // #define I2S_test
 // #define I2S
@@ -65,11 +65,7 @@ int main(void)
     startVoice(3, 523.3f, 0.25f);
     while (1)
     {
-<<<<<<< HEAD
-        printf("A: X: %d, Y: %d, Z: %d;B: X: %d, Y:%d, Z:%d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A), BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A), BNO055_ReadAccelX_2(BNO055_ADDRESS_B), BNO055_ReadAccelY_2(BNO055_ADDRESS_B), BNO055_ReadAccelZ_2(BNO055_ADDRESS_B));
-=======
         printf("A: X: %d, Y: %d, Z: %d; B: X: %d, Y:%d, Z:%d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A),BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A), BNO055_ReadAccelX_2(BNO055_ADDRESS_B), BNO055_ReadAccelY_2(BNO055_ADDRESS_B), BNO055_ReadAccelZ_2(BNO055_ADDRESS_B));
->>>>>>> c77710e3008b74dd990ece6d80ee5bc5194d2156
         HAL_Delay(100);
     }
 #endif
@@ -77,7 +73,9 @@ int main(void)
 #ifdef OCTAVE_TEST
     while (TRUE)
     {
-        updateOctave();
+        updateOctave(BNO055_ADDRESS_A);
+        updateOctave(BNO055_ADDRESS_B);
+
     }
 
 #endif // OCTAVE_TEST
