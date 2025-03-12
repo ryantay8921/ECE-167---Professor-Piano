@@ -515,29 +515,3 @@ int main(void)
 #endif // PIEZO
 }
 #endif // EXCLUDE_MAIN
-<<<<<<< HEAD
-
-/*
-int main(void)
-{
-    BOARD_Init();
-    LEDS_Init();
-
-    uint8_t buttons = 0;
-    while (1)
-    {
-        buttons = buttons_state();
-        printf("%d %d %d %d\r\n", (buttons >> 3) & 0x1, (buttons >> 2) & 0x1, (buttons >> 1) & 0x1, buttons & 0x1);
-    }
-
-    for (uint8_t i = 0; i < 256; i++)
-    {
-        set_leds(i);
-        HAL_Delay(200);
-    }
-    while (TRUE)
-        ;
-}
- */
-=======
->>>>>>> 43f04469f18780c35b8fd8240ccf1c11f19c20ec

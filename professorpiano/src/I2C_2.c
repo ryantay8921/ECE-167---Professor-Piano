@@ -218,26 +218,6 @@
      }
      return data;
  }
- 
- /**
- * @brief Update the MCP4725 DAC output using fast mode.
- * @param value 12-bit value (0-4095) representing the desired output voltage.
- */
-void MCP4725_setVoltage_I2C(uint16_t value)
-{
-    uint8_t data[2];
-    
-    // Build the two-byte fast-mode command.
-    // 0x40 indicates fast mode, and the lower 4 bits of data[0] are the upper 4 bits of the 12-bit value.
-    data[0] = 0x40 | ((value >> 8) & 0x0F);
-    data[1] = value & 0xFF;
-    
-    HAL_StatusTypeDef ret = HAL_I2C_Master_Transmit(&hi2c2, MCP4725_ADDRESS << 1, data, 2, HAL_MAX_DELAY);
-    if (ret != HAL_OK) {
-        uint32_t errorCode = HAL_I2C_GetError(&hi2c2);
-        // printf("I2C Tx failed, HAL_StatusTypeDef=%d, ErrorCode=0x%lX\n", ret, errorCode);
-    }
-}
 
 
 /**
