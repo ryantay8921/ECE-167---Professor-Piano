@@ -26,7 +26,7 @@
 // #define WhiteKey 100
 // #define BlackKey 60
 // DEFINE TESTS *************************************************************************
- #define OCTAVE_TEST
+//  #define OCTAVE_TEST
 
 // #define I2S_test
 // #define I2S
@@ -41,7 +41,7 @@
 
 // **************************************************************************************
 
-// #ifdef OCTAVE_TEST
+#ifdef OCTAVE_TEST
 
 #define OCTAVE_THRESHOLD_GYRO 90   // Change this to adjust sensitivity
 #define OCTAVE_THRESHOLD_ACCEL 800 // Adjust based on real-world testing
@@ -113,7 +113,7 @@ void updateOctave(float gyroX, float accelX)
         }
     }
 }
-// #endif // OCTAVE_TEST
+#endif // OCTAVE_TEST
 
 #ifndef EXCLUDE_MAIN
 int main(void)
