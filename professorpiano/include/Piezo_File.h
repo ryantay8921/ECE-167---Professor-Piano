@@ -36,7 +36,7 @@ Alternatively, I might just use a function for the song instead of a state machi
 // #include <NoteFrequencies.h>
 
 // DEFINE TESTS ***********************************************************************************
-// #define EXCLUDE_MAIN
+#define EXCLUDE_MAIN
 #define PIEZO
 // #define PIEZO_CALIBRATE
 // #define PIEZO_TELEPLOT
@@ -51,7 +51,7 @@ Alternatively, I might just use a function for the song instead of a state machi
 #define PRINT_FLAG 0
 #define SLOW_PRINTING 100
 
-// #define HARDCODED
+#define HARDCODED
 #ifdef HARDCODED
 #define Calibrate_Thumb_BlackKey 58
 #define Calibrate_Thumb_WhiteKey 100
@@ -69,7 +69,7 @@ Alternatively, I might just use a function for the song instead of a state machi
 #define Calibrate_Pinky_WhiteKey 100
 #endif // HARDCODED
 
-#define NOISE_THRESHOLD 30
+#define NOISE_THRESHOLD 40
 
 // PINOUTS ****************************************************************************************
 

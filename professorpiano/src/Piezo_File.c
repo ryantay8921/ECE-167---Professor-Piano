@@ -66,7 +66,7 @@ static uint16_t Calibrate_Pinky_BlackKey = 0;
 static uint16_t Calibrate_Pinky_WhiteKey = 0;
 #endif // HARDCODED
 
-static uint32_t STARTSOUNDTIME = 0;    // Time when the sound started
+static uint32_t STARTSOUNDTIME = 0; // Time when the sound started
 // static uint32_t STOPSOUNDTIME = 0;     // Time when the sound ended
 static uint32_t SOUND_DURATION = 3000; // Duration of the sound
 // TYPEDEFS ***************************************************************************************
@@ -272,6 +272,7 @@ void MeasureKeyPressThresholds(Finger_t finger, uint16_t *blackKeyThreshold, uin
 }
 
 // Main initialization function
+#ifdef PIEZO_CALIBRATE
 void Piezo_Init()
 {
     HAL_Delay(1000);
@@ -291,6 +292,7 @@ void Piezo_Init()
     printf("---------------------------------------------------------------\n");
     printf("---------------------------------------------------------------\n");
 }
+#endif // PIEZO_CALIBRATE
 
 uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t currentTime)
 {
@@ -426,7 +428,7 @@ int Happy_Birthday()
 
         printf("Play the next note: %s\n", expected_note);
 
-        SET_LEDS(expected_note); // Set the LED for the current note
+        // SET_LEDS(expected_note); // Set the LED for the current note
 
         // Wait for the correct note to be played
         int correct_note_played = 0;
@@ -461,7 +463,7 @@ int Happy_Birthday()
                         {
                             correct_note_played = 1;
                             wrong_note_debounce_flag = 0;
-
+#ifndef EXCLUDE_MAIN
                             // Get the frequency of the played note
                             Note_t note = NOTE_MAP[i][keyType];
                             uint8_t octave = 4; // Assuming octave 4 for simplicity
@@ -478,6 +480,7 @@ int Happy_Birthday()
                                 stopVoice(0); // Stop the voice if the duration is exceeded
                                 printf("STOPPING NOTE\n");
                             }
+#endif // EXCLUDE_MAIN
                         }
                         else
                         {
@@ -524,6 +527,7 @@ int main(void)
         for (int i = 1; i < 6; i++)
         {
             uint16_t peak = PiezoMovingPeakDetector(FINGER_PIN[i], (Finger_t)i, currentTime);
+            // printf("Finger %d Peak: %d\n", i, peak);
         }
 #endif // PIEZO_FREEPLAY
 
