@@ -32,6 +32,7 @@ Alternatively, I might just use a function for the song instead of a state machi
 #include <stdlib.h>
 #include <Piezo_File.h>
 #include "Board.h"
+#include "I2S.h"
 
 // DEFINE TESTS ***********************************************************************************
 #define HAPPY_BIRTHDAY_STATES
