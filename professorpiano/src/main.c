@@ -3,8 +3,8 @@
 #include "I2S.h"
 #include "I2C_2.h"
 #include "ADC_2.h"
-#include <BNO055_2.h>
-#include <ADC.h>
+#include "GPIO_2.h"
+#include "BNO055_2.h"
 #include <timers.h>
 #include <stdio.h>
 #include <stdbool.h>
@@ -42,12 +42,17 @@
 int main(void)
 {
     BOARD_Init_2();
+    GPIO_Init_2();
     ADC_Init_2();
     TIMER_Init();
     I2S_Init();
     BNO055_Init_2(BNO055_ADDRESS_A);
     BNO055_Init_2(BNO055_ADDRESS_B);
     InitSineTable();
+    if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)i2sTxBuffer, AUDIO_BUFFER_SIZE) != HAL_OK)
+    {
+        Error_Handler_3();
+    }
 
     // LCD_Init(); // Initialize LCD
     // LCD_SetBacklight(255, 0, 0); // Set backlight to Red
@@ -57,19 +62,25 @@ int main(void)
     // LCD_SetCursor(0, 1);
     // LCD_Print("Ryan Taylor");
 
-    if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)i2sTxBuffer, AUDIO_BUFFER_SIZE) != HAL_OK)
-    {
-        Error_Handler_3();
-    }
+
 #ifdef I2S
     startVoice(0, 261.6f, 0.25f);
     startVoice(1, 329.6f, 0.25f);
     startVoice(2, 392.0f, 0.25f);
     startVoice(3, 523.3f, 0.25f);
+    GPIO_WritePin_2(GPIO_0, HIGH);  
+    GPIO_WritePin_2(GPIO_1, HIGH);  
+    GPIO_WritePin_2(GPIO_2, HIGH);  
+    GPIO_WritePin_2(GPIO_3, HIGH);  
+    GPIO_WritePin_2(GPIO_4, HIGH);  
+    GPIO_WritePin_2(GPIO_5, HIGH);  
+    GPIO_WritePin_2(GPIO_6, HIGH);  
+
     while (1)
     {
-        printf("ADC: %d\n", ADC_Read_2(ADC_6));
+        // printf("ADC: %d\n", ADC_Read_2(ADC_6));
         // printf("A: X: %d, Y: %d, Z: %d; B: X: %d, Y:%d, Z:%d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A),BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A), BNO055_ReadAccelX_2(BNO055_ADDRESS_B), BNO055_ReadAccelY_2(BNO055_ADDRESS_B), BNO055_ReadAccelZ_2(BNO055_ADDRESS_B));
+        // printf("A: X: %d, Y: %d, Z: %d; B: X: %d, Y:%d, Z:%d; ADC: %d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A),BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A), BNO055_ReadAccelX_2(BNO055_ADDRESS_B), BNO055_ReadAccelY_2(BNO055_ADDRESS_B), BNO055_ReadAccelZ_2(BNO055_ADDRESS_B), ADC_Read_2(ADC_6));
         HAL_Delay(10);
     }
 #endif

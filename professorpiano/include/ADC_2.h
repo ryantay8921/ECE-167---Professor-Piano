@@ -34,14 +34,14 @@
 
 #define ADC_PA2             ADC_CHANNEL_2  //PA2 -> USART2_TTL_TX
 #define ADC_PA3             ADC_CHANNEL_3  //PA3 -> USART_TTL_RX
-#define POT                 ADC_CHANNEL_4  //Onboard potentiometer.
+#define POT                 ADC_CHANNEL_4  //PA4 -> Onboard potentiometer
 #define ADC_PA5             ADC_CHANNEL_5  //PA5 -> NUCLEO_LED
-#define ADC_PA6             ADC_CHANNEL_6  //PA6 -> GP_IN3
-#define ADC_PA7             ADC_CHANNEL_7  //PA7 -> GP_IN4
-#define ADC_PB0             ADC_CHANNEL_8  //PB0 -> TIM_CH1
-#define ADC_PB1             ADC_CHANNEL_9  //PB1 -> TIM_CH2
-#define ADC_PC4             ADC_CHANNEL_14 //PC4 -> GP_IN0
-#define ADC_PC5             ADC_CHANNEL_15 //PC5 -> GP_IN1
+#define ADC_PA6             ADC_CHANNEL_6  //PA6 -> SW1
+#define ADC_PA7             ADC_CHANNEL_7  //PA7 -> SW2
+#define ADC_PB0             ADC_CHANNEL_8  //PB0 -> GP_LED4
+#define ADC_PB1             ADC_CHANNEL_9  //PB1 -> GP_LED5
+#define ADC_PC4             ADC_CHANNEL_14 //PC4 -> BTN1
+#define ADC_PC5             ADC_CHANNEL_15 //PC5 -> BTN2
 
 
 #define ADC_NUM_CHANNELS    7
