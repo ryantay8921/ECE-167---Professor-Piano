@@ -16,7 +16,7 @@
 #include <Octave.h>
 
 // PINOUTS ******************************************************************************
-// #define PIEZO_R_INDEX_PIN ADC_1 // Pin 37 - Piezo Sensor (ADC_1)
+// #define INDEX_PIN ADC_1 // Pin 37 - Piezo Sensor (ADC_1)
 
 // DEFINE VARIABLES *********************************************************************
 
@@ -117,11 +117,11 @@ int main(void)
 
 #ifdef PIEZO_TELEPLOT
 
-        printf(">Thumb:%d\n", ADC_Read(PIEZO_R_THUMB_PIN));
-        printf(">Index:%d\n", ADC_Read(PIEZO_R_INDEX_PIN));
-        printf(">Middle:%d\n", ADC_Read(PIEZO_R_MIDDLE_PIN));
-        printf(">Ring:%d\n", ADC_Read(PIEZO_R_RING_PIN));
-        printf(">Pinky:%d\n", ADC_Read(PIEZO_R_PINKY_PIN));
+        printf(">Thumb:%d\n", ADC_Read(THUMB_PIN));
+        printf(">Index:%d\n", ADC_Read(INDEX_PIN));
+        printf(">Middle:%d\n", ADC_Read(MIDDLE_PIN));
+        printf(">Ring:%d\n", ADC_Read(RING_PIN));
+        printf(">Pinky:%d\n", ADC_Read(PINKY_PIN));
 #endif // PIEZO_TELEPLOT
 
 #if defined(SONG_TEST_SONG) || defined(HAPPY_BIRTHDAY_SONG)

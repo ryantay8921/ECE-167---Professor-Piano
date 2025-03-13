@@ -39,13 +39,13 @@ Alternatively, I might just use a function for the song instead of a state machi
 // #define EXCLUDE_MAIN
 // #define PIEZO
 // #define PIEZO_CALIBRATE
-// #define PIEZO_TELEPLOT
+#define PIEZO_TELEPLOT
 // #define PIEZO_FREEPLAY
 
 // #define STATE_MACHINE
 
 // #define HAPPY_BIRTHDAY_SONG
-#define SONG_TEST_SONG
+// #define SONG_TEST_SONG
 
 // DEFINES ****************************************************************************************
 #define PRINT_FLAG 0
@@ -73,11 +73,14 @@ Alternatively, I might just use a function for the song instead of a state machi
 
 // PINOUTS ****************************************************************************************
 
-#define PIEZO_R_THUMB_PIN ADC_0  // Pin 36 - Piezo Sensor (ADC_0)   PA0
-#define PIEZO_R_INDEX_PIN ADC_1  // Pin 37 - Piezo Sensor (ADC_1)   PA1
-#define PIEZO_R_MIDDLE_PIN ADC_2 // Pin 38 - Piezo Sensor (ADC_2)   PC0
-#define PIEZO_R_RING_PIN ADC_3   // Pin 39 - Piezo Sensor (ADC_3)   PC1
-#define PIEZO_R_PINKY_PIN ADC_4  // Pin 40 - Piezo Sensor (ADC_4)   PC2
+#define B_THUMB_PIN 
+#define THUMB_PIN   ADC_0   // Pin 36 - Piezo Sensor (ADC_0)   PA0
+#define INDEX_PIN   ADC_1   // Pin 37 - Piezo Sensor (ADC_1)   PA1
+#define MIDDLE_PIN  ADC_2   // Pin 38 - Piezo Sensor (ADC_2)   PC0
+#define RING_PIN    ADC_3   // Pin 39 - Piezo Sensor (ADC_3)   PC1
+#define PINKY_PIN   ADC_4   // Pin 40 - Piezo Sensor (ADC_4)   PC2
+#define A_PINKY_PIN ADC_5   // Pin 41 - Piezo Sensor (ADC_5)   PC3
+// Ground                           Pin 42 - Ground                 GND
 
 // LEDS (on board LEDs for now)
 #define LED_THUMB_PIN   0b00000001
