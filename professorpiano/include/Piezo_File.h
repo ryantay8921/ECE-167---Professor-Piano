@@ -126,18 +126,18 @@ typedef enum
 
 typedef enum
 {
-    Note_B = 1,
-    Note_C = 2,
-    Note_Cs = 3,
-    Note_D = 4,
-    Note_Ds = 5,
-    Note_E = 6,
-    Note_F = 7,
-    Note_Fs = 8,
-    Note_G = 9,
-    Note_Gs = 10,
-    Note_A = 11,
-    Note_As = 12
+    Note_B = 0,
+    Note_C = 1,
+    Note_Cs = 2,
+    Note_D = 3,
+    Note_Ds = 4,
+    Note_E = 5,
+    Note_F = 6,
+    Note_Fs = 7,
+    Note_G = 8,
+    Note_Gs = 9,
+    Note_A = 10,
+    Note_As = 11
 } Note_t;
 
 // LOOKUP TABLES **********************************************************************************
@@ -153,6 +153,11 @@ extern const uint8_t LED_PIN[8];
 #define NUM_OCTAVES 8  // From Octave 0 to Octave 7
 #define NUM_NOTES 12   // 12 notes per octave (C, C#, D, D#, E, F, F#, G, G#, A, A#, B)
 extern const float NOTE_FREQUENCIES[NUM_OCTAVES][NUM_NOTES];
+
+// GLOBAL VARIABLES *******************************************************************************
+extern uint32_t STARTSOUNDTIME; // Time when the sound started
+extern uint32_t SOUND_DURATION; // Duration of the sound
+
 // FUNCTION PROTOTYPES ****************************************************************************
 /**
  * @brief Measures key press thresholds for a given finger.

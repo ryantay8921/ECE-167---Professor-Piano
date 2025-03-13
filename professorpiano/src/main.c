@@ -124,21 +124,26 @@ int main(void)
 
         // Process all fingers
         for (int i = 0; i < 7; i++)
+        {
+            uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i, currentTime);
+            if (peak > NOISE_THRESHOLD)
+            // if (validPeakDetected == 1)
             {
-                uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i, currentTime);
-                if (peak > NOISE_THRESHOLD)
-                // if (validPeakDetected == 1)
+                // Check if the played note matches the expected note
+                KeyType_t keyType = WhiteOrBlackKey(peak, (Finger_t)i);
+                if ((keyType == 0) || (keyType == 1))
                 {
-                    // Check if the played note matches the expected note
-                    KeyType_t keyType = WhiteOrBlackKey(peak, (Finger_t)i);
-                    if ((keyType == 0) || (keyType == 1))
-                    {
-                        const char *played_note = GetNoteString(NOTE_MAP[i][keyType]);
-                        SET_LEDS(played_note);
-                        printf("Finger %d played note: %s\n", i, played_note);
-                    }
+                    const char *played_note = GetNoteString(NOTE_MAP[i][keyType]);
+                    SET_LEDS(played_note);
+                    printf("Finger %d played note: %s\n", i, played_note);
                 }
             }
+        }
+        if ((TIMERS_GetMilliSeconds() - STARTSOUNDTIME) > SOUND_DURATION)
+        {
+            stopVoice(0); // Stop the voice if the duration is exceeded
+            // printf("STOPPING NOTE\n");
+        }
 #endif // PIEZO_FREEPLAY
 
 #ifdef PIEZO_TELEPLOT

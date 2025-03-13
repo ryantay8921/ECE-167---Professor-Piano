@@ -34,6 +34,7 @@ Alternatively, I might just use a function for the song instead of a state machi
 #include "Board.h"
 #include "I2S.h"
 #include <GPIO_2.h>
+#include <math.h>
 
 // DEFINE TESTS ***********************************************************************************
 
@@ -70,12 +71,12 @@ static uint16_t Calibrate_A_Pinky_BlackKey = 0;
 static uint16_t Calibrate_A_Pinky_WhiteKey = 0;
 #endif // HARDCODED
 #ifdef HARDCODED
-static uint16_t Calibrate_B_Thumb_BlackKey = 60;
+static uint16_t Calibrate_B_Thumb_BlackKey = 50;
 static uint16_t Calibrate_B_Thumb_WhiteKey = 110;
 static uint16_t Calibrate_Thumb_BlackKey = 60;
 static uint16_t Calibrate_Thumb_WhiteKey = 130;
-static uint16_t Calibrate_Index_BlackKey = 80;
-static uint16_t Calibrate_Index_WhiteKey = 160;
+static uint16_t Calibrate_Index_BlackKey = 60;
+static uint16_t Calibrate_Index_WhiteKey = 110;
 static uint16_t Calibrate_Middle_BlackKey = 70;
 static uint16_t Calibrate_Middle_WhiteKey = 300;
 static uint16_t Calibrate_Ring_BlackKey = 50;
@@ -86,9 +87,8 @@ static uint16_t Calibrate_A_Pinky_BlackKey = 55;
 static uint16_t Calibrate_A_Pinky_WhiteKey = 100;
 #endif // HARDCODED
 
-static uint32_t STARTSOUNDTIME = 0; // Time when the sound started
-// static uint32_t STOPSOUNDTIME = 0;     // Time when the sound ended
-static uint32_t SOUND_DURATION = 500; // Duration of the sound
+uint32_t STARTSOUNDTIME = 0;   // Time when the sound started
+uint32_t SOUND_DURATION = 500; // Duration of the sound
 // TYPEDEFS ***************************************************************************************
 
 // LOOKUP TABLES **********************************************************************************
@@ -215,83 +215,115 @@ const uint8_t LED_PIN[8] = {
 };
 
 const float NOTE_FREQUENCIES[NUM_OCTAVES][NUM_NOTES] = {
-    // Goes from B to A#
+    // Notes go: B, C,      C#,             D,      D#,         E,          F,          F#,         G,          G#, A, A#
     // Octave 0
-    // {16.35f, 17.32f, 18.35f, 19.45f, 20.60f, 21.83f, 23.12f, 24.50f, 25.96f, 27.50f, 29.14f},
+    // {16.35f,    17.32f,     18.35f,     19.45f,     20.60f,     21.83f,     23.12f,     24.50f,     25.96f,     27.50f,     29.14f} 
     // Octave 1
-    {30.87f, 32.70f, 34.65f, 36.71f, 38.89f, 41.20f, 43.65f, 46.25f, 49.00f, 51.91f, 55.00f, 58.27f},
+    {30.87f,    32.70f,     34.65f,     36.71f,     38.89f,     41.20f,     43.65f,     46.25f,     49.00f,     51.91f,     55.00f,     58.27f},
     // Octave 2
-    {61.74f, 65.41f, 69.30f, 73.42f, 77.78f, 82.41f, 87.31f, 92.50f, 98.00f, 103.83f, 110.00f, 116.54f},
+    {61.74f,    65.41f,     69.30f,     73.42f,     77.78f,     82.41f,     87.31f,     92.50f,     98.00f,     103.83f,    110.00f,    116.54f},
     // Octave 3
-    {123.47f, 130.81f, 138.59f, 146.83f, 155.56f, 164.81f, 174.61f, 184.99f, 196.00f, 207.65f, 220.00f, 233.08f},
+    {123.47f,   130.81f,    138.59f,    146.83f,    155.56f,    164.81f,    174.61f,    184.99f,    196.00f,    207.65f,    220.00f,    233.08f},
     // Octave 4
-    {246.94f, 261.63f, 277.18f, 293.66f, 311.13f, 329.63f, 349.23f, 369.99f, 392.00f, 415.30f, 440.00f, 466.16f},
+    {246.94f,   261.63f,    277.18f,    293.66f,    311.13f,    329.63f,    349.23f,    369.99f,    392.00f,    415.30f,    440.00f,    466.16f},
     // Octave 5
-    {493.88f, 523.25f, 554.37f, 587.33f, 622.25f, 659.25f, 698.46f, 739.99f, 783.99f, 830.61f, 880.00f, 932.33f},
+    {493.88f,   523.25f,    554.37f,    587.33f,    622.25f,    659.25f,    698.46f,    739.99f,    783.99f,    830.61f,    880.00f,    932.33f},
     // Octave 6
-    {987.77f, 1046.50f, 1108.73f, 1174.66f, 1244.51f, 1318.51f, 1396.91f, 1479.98f, 1567.98f, 1661.22f, 1760.00f, 1864.66f},
+    {987.77f,   1046.50f,   1108.73f,   1174.66f,   1244.51f,   1318.51f,   1396.91f,   1479.98f,   1567.98f,   1661.22f,   1760.00f,   1864.66f},
     // Octave 7
-    {1975.53f, 2093.00f, 2217.46f, 2349.32f, 2489.02f, 2637.02f, 2793.83f, 2959.96f, 3135.96f, 3322.44f, 3520.00f, 3729.31f},
+    {1975.53f,  2093.00f,   2217.46f,   2349.32f,   2489.02f,   2637.02f,   2793.83f,   2959.96f,   3135.96f,   3322.44f,   3520.00f,   3729.31f},
     // Octave 8
-    {3951.07f, 4186.01f, 4434.92f, 4698.63f, 4978.03f, 5274.04f, 5587.65f, 5919.91f, 6271.93f, 6644.88f, 7040.00f, 7458.62f}};
+    {3951.07f,  4186.01f,   4434.92f,   4698.63f,   4978.03f,   5274.04f,   5587.65f,   5919.91f,   6271.93f,   6644.88f,   7040.00f,   7458.62f}};
+
+/* 
+const float NOTE_FREQUENCIES[NUM_OCTAVES][NUM_NOTES] = {
+    // Notes go: C, C#, D, D#, E, F, F#, G, G#, A, A#, B
+    // Octave 0
+    // {16.35f,    17.32f,     18.35f,     19.45f,     20.60f,     21.83f,     23.12f,     24.50f,     25.96f,     27.50f,     29.14f,  30.87f} 
+    // Octave 1
+    {32.70f,     34.65f,     36.71f,     38.89f,     41.20f,     43.65f,     46.25f,     49.00f,     51.91f,     55.00f,     58.27f,    61.74f},
+    // Octave 2
+    {65.41f,     69.30f,     73.42f,     77.78f,     82.41f,     87.31f,     92.50f,     98.00f,     103.83f,    110.00f,    116.54f,   123.47f},
+    // Octave 3
+    {130.81f,    138.59f,    146.83f,    155.56f,    164.81f,    174.61f,    184.99f,    196.00f,    207.65f,    220.00f,    233.08f,   246.94f},
+    // Octave 4
+    {261.63f,    277.18f,    293.66f,    311.13f,    329.63f,    349.23f,    369.99f,    392.00f,    415.30f,    440.00f,    466.16f,   493.88f},
+    // Octave 5
+    {523.25f,    554.37f,    587.33f,    622.25f,    659.25f,    698.46f,    739.99f,    783.99f,    830.61f,    880.00f,    932.33f,   987.77f},
+    // Octave 6
+    {1046.50f,   1108.73f,   1174.66f,   1244.51f,   1318.51f,   1396.91f,   1479.98f,   1567.98f,   1661.22f,   1760.00f,   1864.66f,  1975.53f},
+    // Octave 7
+    {2093.00f,   2217.46f,   2349.32f,   2489.02f,   2637.02f,   2793.83f,   2959.96f,   3135.96f,   3322.44f,   3520.00f,   3729.31f,  3951.07f},
+    // Octave 8
+    {4186.01f,   4434.92f,   4698.63f,   4978.03f,   5274.04f,   5587.65f,   5919.91f,   6271.93f,   6644.88f,   7040.00f,   7458.62f}};
+ */
 // ************************************************************************************************
 // Function to get the frequency of a note at a given octave
 /* 
 static float GetNoteFrequency(Note_t note, uint8_t octave, KeyType_t keyType)
 {
-    if (octave >= NUM_OCTAVES || note < Note_C || note > Note_B)
+    if (octave >= NUM_OCTAVES)
     {
         return 0.0f; // Invalid octave or note
     }
-    return NOTE_FREQUENCIES[octave][note + keyType]; // Note_C is index 0 in the table
+    return NOTE_FREQUENCIES[octave][note + keyType]; // Note_B is index 0 in the table
 };
  */
 static float GetNoteFrequency(Note_t note, uint8_t octave, KeyType_t keyType)
 {
-    // Define the reference frequency (B5 = 987.77f)
-    const float REFERENCE_FREQUENCY = 987.77f; // Frequency of B5
-    const uint8_t REFERENCE_OCTAVE = 5;       // B5 is in octave 4
-
-    // Map each note to its semitone offset relative to B5
-    // B=0 C=1 C#=2 D=3 D#=4 E=5 F=6 F#=7 G=8 G#=9 A=10 A#=11
-    const int SEMITONE_OFFSETS[12] = {
-        0,  // B
-        1,  // C
-        2,  // C#
-        3,  // D
-        4,  // D#
-        5,  // E
-        6,  // F
-        7,  // F#
-        8,  // G
-        9,  // G#
-        10, // A
-        11  // A#
-    };
-
-    // Validate the note
-    if (note < Note_C || note > Note_B)
+    if (octave >= NUM_OCTAVES)
     {
+        return 0.0f; // Invalid octave
+    }
+
+    // Use NOTE_MAP to get the correct note
+    // Note_t mappedNote = NOTE_MAP[note][keyType];
+
+    // Map the note to its index in the NOTE_FREQUENCIES table
+    int index = 0;
+    switch (note)
+    {
+    case Note_B:
+        index = 0;
+        break;
+    case Note_C:
+        index = 1;
+        break;
+    case Note_Cs:
+        index = 2;
+        break;
+    case Note_D:
+        index = 3;
+        break;
+    case Note_Ds:
+        index = 4;
+        break;
+    case Note_E:
+        index = 5;
+        break;
+    case Note_F:
+        index = 6;
+        break;
+    case Note_Fs:
+        index = 7;
+        break;
+    case Note_G:
+        index = 8;
+        break;
+    case Note_Gs:
+        index = 9;
+        break;
+    case Note_A:
+        index = 10;
+        break;
+    case Note_As:
+        index = 11;
+        break;
+    default:
         return 0.0f; // Invalid note
     }
 
-    // Get the semitone offset for the note
-    int semitonesFromB5 = SEMITONE_OFFSETS[note - Note_C];
-
-    // Adjust for the octave difference
-    int octaveDifference = octave - REFERENCE_OCTAVE;
-    semitonesFromB5 += octaveDifference * 12; // Each octave is 12 semitones
-
-    // Adjust for black or white key (if needed)
-    if (keyType == BLACK_KEY)
-    {
-        semitonesFromB5 += 1; // Black keys are 1 semitone above their white key counterparts
-    }
-
-    // Calculate the frequency using the formula
-    float frequency = REFERENCE_FREQUENCY * powf(2.0f, semitonesFromB5 / 12.0f);
-
-    return frequency;
+    return NOTE_FREQUENCIES[octave][index];
 }
 
 // Function to measure key press thresholds for a specific finger
@@ -428,7 +460,7 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
             if ((TIMERS_GetMilliSeconds() - STARTSOUNDTIME) < SOUND_DURATION)
             {
                 startVoice(0, frequency, 0.5f); // Start the voice with the calculated frequency
-                // printf("PLAYING NOTE\n");
+                printf("frequency: %f\n", frequency);
             }
             // #endif // SOUND
         }
