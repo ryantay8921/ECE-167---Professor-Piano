@@ -207,12 +207,12 @@ void Error_Handler_3(void)
     static int timer = 0;
     while (1)
     {
-        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_SET);
+        // HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_SET);
         while (timer < halfBlinkPeriod)
         {
             timer++;
         }
-        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET);
+        // HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET);
         timer = 0;
         while (timer < halfBlinkPeriod)
         {

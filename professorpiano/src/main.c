@@ -2,7 +2,7 @@
 #include "Board_2.h"
 #include "I2S.h"
 #include "I2C_2.h"
-#include "ADC.h"
+#include "ADC_2.h"
 #include <BNO055_2.h>
 #include <ADC.h>
 #include <timers.h>
@@ -19,10 +19,7 @@
 // #define PIEZO_R_INDEX_PIN ADC_1 // Pin 37 - Piezo Sensor (ADC_1)
 
 // DEFINE VARIABLES *********************************************************************
-// #define DESIRED_FREQUENCY   293.7      // B3
-// #define DESIRED_FREQUENCY   261.6      // C4
-// #define DESIRED_FREQUENCY   246.9      // D4
-// #define DESIRED_FREQUENCY 440 // C4
+
 
 // PIEZO ----------
 // #define WhiteKey 100
@@ -30,9 +27,7 @@
 // DEFINE TESTS *************************************************************************
 // #define OCTAVE_TEST
 
-// #define I2S_test
-// #define I2S
-// #define I2C
+#define I2S
 
 // #define PIEZO
 // #define PIEZO_TELEPLOT
@@ -47,11 +42,11 @@
 int main(void)
 {
     BOARD_Init_2();
-    ADC_Init();
+    ADC_Init_2();
     TIMER_Init();
     I2S_Init();
     BNO055_Init_2(BNO055_ADDRESS_A);
-    // BNO055_Init_2(BNO055_ADDRESS_B);
+    BNO055_Init_2(BNO055_ADDRESS_B);
     InitSineTable();
 
     // LCD_Init(); // Initialize LCD
@@ -73,8 +68,9 @@ int main(void)
     startVoice(3, 523.3f, 0.25f);
     while (1)
     {
-        printf("A: X: %d, Y: %d, Z: %d; B: X: %d, Y:%d, Z:%d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A),BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A), BNO055_ReadAccelX_2(BNO055_ADDRESS_B), BNO055_ReadAccelY_2(BNO055_ADDRESS_B), BNO055_ReadAccelZ_2(BNO055_ADDRESS_B));
-        HAL_Delay(100);
+        printf("ADC: %d\n", ADC_Read_2(ADC_6));
+        // printf("A: X: %d, Y: %d, Z: %d; B: X: %d, Y:%d, Z:%d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A),BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A), BNO055_ReadAccelX_2(BNO055_ADDRESS_B), BNO055_ReadAccelY_2(BNO055_ADDRESS_B), BNO055_ReadAccelZ_2(BNO055_ADDRESS_B));
+        HAL_Delay(10);
     }
 #endif
 
