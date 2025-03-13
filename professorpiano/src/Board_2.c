@@ -205,12 +205,12 @@
  {
      GPIO_InitTypeDef GPIO_InitStruct = {0};
  
-     // LED on PA5
-     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-     GPIO_InitStruct.Pull  = GPIO_NOPULL;
-     GPIO_InitStruct.Mode  = GPIO_MODE_OUTPUT_PP;
-     GPIO_InitStruct.Pin   = GPIO_PIN_5;
-     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+    //  // LED on PA5
+    //  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    //  GPIO_InitStruct.Pull  = GPIO_NOPULL;
+    //  GPIO_InitStruct.Mode  = GPIO_MODE_OUTPUT_PP;
+    //  GPIO_InitStruct.Pin   = GPIO_PIN_5;
+    //  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
  
      // USER Button on PC13 (Big Blue), falling edge
      GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
@@ -231,7 +231,7 @@
      Nucleo_ConfigPins_2();
  
      // Turn LED off initially
-     HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET);
+    //  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET);
  
      return SUCCESS;
  }
@@ -303,11 +303,11 @@
  
      while (1)
      {
-         HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_SET);
+        //  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_SET);
          timer = 0;
          while (timer < halfBlinkPeriod) { timer++; }
  
-         HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET);
+        //  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET);
          timer = 0;
          while (timer < halfBlinkPeriod) { timer++; }
      }
