@@ -21,7 +21,7 @@
 #define OCTAVE_MAX 3
 #define STARTING_OCTAVE 2
 
-void updateOctave(int address);
+int updateOctave(int address);
 float trapezoidal_average(float *samples, float new_value);
 
 #endif // OCTAVE_H
