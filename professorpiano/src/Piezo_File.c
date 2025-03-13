@@ -75,11 +75,13 @@ static uint32_t SOUND_DURATION = 3000; // Duration of the sound
 const Note_t NOTE_MAP[5][2] =
     {
         /* WHITE_KEY  BLACK_KEY      FINGER */
+        {Note_B, Note_B},  /* B_Thumb */
         {Note_C, Note_Cs}, /* Thumb */
         {Note_D, Note_Ds}, /* Index */
         {Note_E, Note_E},  /* Middle */
         {Note_F, Note_Fs}, /* Ring */
         {Note_G, Note_Gs}, /* Pinky */
+        {Note_A, Note_As}  /* A_Pinky */
 };
 
 const char *HAPPY_BIRTHDAY[] =
@@ -440,11 +442,11 @@ int Happy_Birthday()
             // Read all fingers
             uint16_t Piezo_Read_Index[5] =
                 {
-                    ADC_Read(PIEZO_R_THUMB_PIN),
-                    ADC_Read(PIEZO_R_INDEX_PIN),
-                    ADC_Read(PIEZO_R_MIDDLE_PIN),
-                    ADC_Read(PIEZO_R_RING_PIN),
-                    ADC_Read(PIEZO_R_PINKY_PIN)};
+                    ADC_Read(THUMB_PIN),
+                    ADC_Read(INDEX_PIN),
+                    ADC_Read(MIDDLE_PIN),
+                    ADC_Read(RING_PIN),
+                    ADC_Read(PINKY_PIN)};
 
             // Process all fingers
             for (int i = 0; i < 5; i++)
@@ -533,11 +535,12 @@ int main(void)
 
 #ifdef PIEZO_TELEPLOT
 
-        printf(">Thumb:%d\n", ADC_Read(PIEZO_R_THUMB_PIN));
-        printf(">Index:%d\n", ADC_Read(PIEZO_R_INDEX_PIN));
-        printf(">Middle:%d\n", ADC_Read(PIEZO_R_MIDDLE_PIN));
-        printf(">Ring:%d\n", ADC_Read(PIEZO_R_RING_PIN));
-        printf(">Pinky:%d\n", ADC_Read(PIEZO_R_PINKY_PIN));
+        printf(">Thumb:%d\n", ADC_Read(THUMB_PIN));
+        printf(">Index:%d\n", ADC_Read(INDEX_PIN));
+        printf(">Middle:%d\n", ADC_Read(MIDDLE_PIN));
+        printf(">Ring:%d\n", ADC_Read(RING_PIN));
+        printf(">Pinky:%d\n", ADC_Read(PINKY_PIN));
+        printf(">A_Pinky:%d\n", ADC_Read(A_PINKY_PIN));
 #endif // PIEZO_TELEPLOT
 
 #if defined(SONG_TEST_SONG) || defined(HAPPY_BIRTHDAY_SONG)
