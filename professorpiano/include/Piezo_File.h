@@ -38,14 +38,14 @@ Alternatively, I might just use a function for the song instead of a state machi
 // DEFINE TESTS ***********************************************************************************
 // #define EXCLUDE_MAIN
 #define PIEZO
-// #define PIEZO_CALIBRATE
+#define PIEZO_CALIBRATE
 // #define PIEZO_TELEPLOT
-#define PIEZO_FREEPLAY
+// #define PIEZO_FREEPLAY
 
-#define HARDCODED
+// #define HARDCODED
 #define SOUND
 
-// #define SONG_TEST_SONG
+#define SONG_TEST_SONG
 // #define TWINKLETWINKLE_SONG
 
 // DEFINES ****************************************************************************************
