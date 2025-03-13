@@ -36,44 +36,44 @@ Alternatively, I might just use a function for the song instead of a state machi
 // #include <NoteFrequencies.h>
 
 // DEFINE TESTS ***********************************************************************************
-#define EXCLUDE_MAIN
+// #define EXCLUDE_MAIN
 #define PIEZO
-#define PIEZO_CALIBRATE
+// #define PIEZO_CALIBRATE
 // #define PIEZO_TELEPLOT
-// #define PIEZO_FREEPLAY
+#define PIEZO_FREEPLAY
 
-// #define STATE_MACHINE
+#define HARDCODED
+#define SOUND
 
-// #define HAPPY_BIRTHDAY_SONG
-#define SONG_TEST_SONG
+// #define SONG_TEST_SONG
+// #define TWINKLETWINKLE_SONG
 
 // DEFINES ****************************************************************************************
 #define PRINT_FLAG 0
 #define SLOW_PRINTING 100
 
-// #define HARDCODED
-#ifdef HARDCODED
-#define Calibrate_B_Thumb_BlackKey 58
-#define Calibrate_B_Thumb_WhiteKey 100
+// #ifdef HARDCODED
+// #define Calibrate_B_Thumb_BlackKey 60
+// #define Calibrate_B_Thumb_WhiteKey 110
 
-#define Calibrate_Thumb_BlackKey 58
-#define Calibrate_Thumb_WhiteKey 100
+// #define Calibrate_Thumb_BlackKey 60
+// #define Calibrate_Thumb_WhiteKey 130
 
-#define Calibrate_Index_BlackKey 65
-#define Calibrate_Index_WhiteKey 150
+// #define Calibrate_Index_BlackKey 80
+// #define Calibrate_Index_WhiteKey 160
 
-#define Calibrate_Middle_BlackKey 72
-#define Calibrate_Middle_WhiteKey 300
+// #define Calibrate_Middle_BlackKey 70
+// #define Calibrate_Middle_WhiteKey 300
 
-#define Calibrate_Ring_BlackKey 70
-#define Calibrate_Ring_WhiteKey 170
+// #define Calibrate_Ring_BlackKey 50
+// #define Calibrate_Ring_WhiteKey 170
 
-#define Calibrate_Pinky_BlackKey 55
-#define Calibrate_Pinky_WhiteKey 100
+// #define Calibrate_Pinky_BlackKey 55
+// #define Calibrate_Pinky_WhiteKey 110
 
-#define Calibrate_A_Pinky_BlackKey 55
-#define Calibrate_A_Pinky_WhiteKey 100
-#endif // HARDCODED
+// #define Calibrate_A_Pinky_BlackKey 55
+// #define Calibrate_A_Pinky_WhiteKey 100
+// #endif // HARDCODED
 
 #define NOISE_THRESHOLD 40
 
@@ -88,16 +88,19 @@ Alternatively, I might just use a function for the song instead of a state machi
 #define A_PINKY_PIN ADC_5   // Pin 41 - Piezo Sensor (ADC_5)   PC3
 // Ground                           Pin 42 - Ground                 GND
 
-// LEDS (on board LEDs for now)
-#define LED_B_THUMB_PIN 0b00000001
-#define LED_THUMB_PIN   0b00000010
-#define LED_INDEX_PIN   0b00000100
-#define LED_MIDDLE_PIN  0b00001000
-#define LED_RING_PIN    0b00010000
-#define LED_PINKY_PIN   0b00100000
-#define LED_A_PINKY_PIN 0b01000000
-#define LED_ALL_PINS    0b11111111
-#define LED_OFF_PINS    0b00000000
+// LED Pins
+#define LED_B_THUMB_PIN GPIO_0
+#define LED_THUMB_PIN   GPIO_1
+#define LED_INDEX_PIN   GPIO_2
+#define LED_MIDDLE_PIN  GPIO_3
+#define LED_RING_PIN    GPIO_4
+#define LED_PINKY_PIN   GPIO_5
+#define LED_A_PINKY_PIN GPIO_6
+
+#define LEDON   HIGH
+#define LEDOFF  LOW
+// #define LED_ALL_PINS    GPIO_
+// #define LED_OFF_PINS    GPIO_
 // GLOBAL VARIABLES *******************************************************************************
 
 // TYPEDEFS ***************************************************************************************
@@ -139,7 +142,7 @@ typedef enum
 
 // LOOKUP TABLES **********************************************************************************
 extern const Note_t NOTE_MAP[7][2];
-extern const char *HAPPY_BIRTHDAY[];
+extern const char *TWINKLETWINKLE[];
 extern const char *SONG_TEST[];
 extern const char *SONG_TEST2[];
 extern const char *GetNoteString(Note_t note);
@@ -187,10 +190,10 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
 int WhiteOrBlackKey(int PiezoPeak, Finger_t finger);
 
 /**
- * @brief Guides the user in playing Happy Birthday by detecting correct notes.
+ * @brief Guides the user in playing Twinkle Twinkle Little Star by detecting correct notes.
  * @return 1 if the song is completed, 0 if still in progress.
  */
-int Happy_Birthday(void);
+int TwinkleTwinkle(void);
 
 
 // ************************************************************************************************

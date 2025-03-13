@@ -27,12 +27,18 @@
 // DEFINE TESTS *************************************************************************
 // #define OCTAVE_TEST
 
-#define I2S
+// #define I2S
 
+// // #define EXCLUDE_MAIN
 // #define PIEZO
-// #define PIEZO_TELEPLOT
-// #define PIEZO_FREEPLAY
-// #define HAPPY_BIRTHDAY
+// // #define PIEZO_CALIBRATE
+// // #define PIEZO_TELEPLOT
+// // #define PIEZO_FREEPLAY
+
+// #define HARDCODED
+
+// #define SOUND
+// #define SONG_TEST_SONG
 
 // Global Variables *********************************************************************
 
@@ -109,28 +115,26 @@ int main(void)
         // PiezoMovingPeakDetector(Piezo_Read_Index);
 
         // Process all fingers
-        for (int i = 1; i < 6; i++)
+        for (int i = 1; i < 8; i++)
         {
-            PiezoMovingPeakDetector(FINGER_PIN[i], (Finger_t)i, currentTime);
+            uint16_t peak = PiezoMovingPeakDetector(FINGER_PIN[i], (Finger_t)i, currentTime);
+            // printf("Finger %d Peak: %d\n", i, peak);
         }
 #endif // PIEZO_FREEPLAY
 
 #ifdef PIEZO_TELEPLOT
-
+        printf(">B_Thumb:%d\n", ADC_Read_2(B_THUMB_PIN));
         printf(">Thumb:%d\n", ADC_Read_2(THUMB_PIN));
         printf(">Index:%d\n", ADC_Read_2(INDEX_PIN));
         printf(">Middle:%d\n", ADC_Read_2(MIDDLE_PIN));
         printf(">Ring:%d\n", ADC_Read_2(RING_PIN));
         printf(">Pinky:%d\n", ADC_Read_2(PINKY_PIN));
+        printf(">A_Pinky:%d\n", ADC_Read_2(A_PINKY_PIN));
 #endif // PIEZO_TELEPLOT
 
-#if defined(SONG_TEST_SONG) || defined(HAPPY_BIRTHDAY_SONG)
-        Happy_Birthday();
-#endif // SONG_TEST_SONG || HAPPY_BIRTHDAY_SONG
-
-#ifdef STATE_MACHINE
-
-#endif // STATE_MACHINE
+#if defined(SONG_TEST_SONG) || defined(TWINKLETWINKLE_SONG)
+        TwinkleTwinkle();
+#endif // SONG_TEST_SONG || TWINKLETWINKLE_SONG
 
         HAL_Delay(20);
         // i++;
