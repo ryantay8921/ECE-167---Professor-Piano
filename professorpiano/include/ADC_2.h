@@ -30,7 +30,7 @@
 #define ADC_3               ADC_CHANNEL_11 //PC1
 #define ADC_4               ADC_CHANNEL_12 //PC2
 #define ADC_5               ADC_CHANNEL_13 //PC3
-#define ADC_6               ADC_PA6
+#define ADC_6               ADC_PA6   // Pin 21
 
 #define ADC_PA2             ADC_CHANNEL_2  //PA2 -> USART2_TTL_TX
 #define ADC_PA3             ADC_CHANNEL_3  //PA3 -> USART_TTL_RX

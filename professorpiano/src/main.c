@@ -117,11 +117,11 @@ int main(void)
 
 #ifdef PIEZO_TELEPLOT
 
-        printf(">Thumb:%d\n", ADC_Read(THUMB_PIN));
-        printf(">Index:%d\n", ADC_Read(INDEX_PIN));
-        printf(">Middle:%d\n", ADC_Read(MIDDLE_PIN));
-        printf(">Ring:%d\n", ADC_Read(RING_PIN));
-        printf(">Pinky:%d\n", ADC_Read(PINKY_PIN));
+        printf(">Thumb:%d\n", ADC_Read_2(THUMB_PIN));
+        printf(">Index:%d\n", ADC_Read_2(INDEX_PIN));
+        printf(">Middle:%d\n", ADC_Read_2(MIDDLE_PIN));
+        printf(">Ring:%d\n", ADC_Read_2(RING_PIN));
+        printf(">Pinky:%d\n", ADC_Read_2(PINKY_PIN));
 #endif // PIEZO_TELEPLOT
 
 #if defined(SONG_TEST_SONG) || defined(HAPPY_BIRTHDAY_SONG)

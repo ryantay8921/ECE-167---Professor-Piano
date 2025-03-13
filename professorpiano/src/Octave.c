@@ -24,7 +24,7 @@ float trapezoidal_average(float *samples, float new_value)
 
 // Octave change function
 
-void updateOctave(int address)
+int updateOctave(int address)
 {
     float rawGyroXA = (BNO055_ReadGyroX_2(address) - 18.19) / 2.98;
     float accelX = BNO055_ReadAccelX_2(address);
@@ -41,6 +41,7 @@ void updateOctave(int address)
         if (moveRight && !moveLeft && currentOctave < OCTAVE_MAX)
         {
             currentOctave++;
+            return currentOctave;
 #ifdef PRINT_OCTAVE_CHANGE
             printf("Octave Up! Current Octave: %d\n", currentOctave);
 #endif
@@ -49,6 +50,7 @@ void updateOctave(int address)
         else if (moveLeft && !moveRight && currentOctave > OCTAVE_MIN)
         {
             currentOctave--;
+            return currentOctave;
 #ifdef PRINT_OCTAVE_CHANGE
 
             printf("Octave Down! Current Octave: %d\n", currentOctave);
