@@ -68,7 +68,7 @@ int main(void)
     startVoice(3, 523.3f, 0.25f);
     while (1)
     {
-        printf("ADC: %d\n", ADC_Read_2(ADC_6));
+        printf("ADC: %d\n", ADC_Read_2_2(ADC_6));
         // printf("A: X: %d, Y: %d, Z: %d; B: X: %d, Y:%d, Z:%d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A),BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A), BNO055_ReadAccelX_2(BNO055_ADDRESS_B), BNO055_ReadAccelY_2(BNO055_ADDRESS_B), BNO055_ReadAccelZ_2(BNO055_ADDRESS_B));
         HAL_Delay(10);
     }
@@ -106,11 +106,11 @@ int main(void)
 
 #ifdef PIEZO_TELEPLOT
 
-        printf(">Thumb:%d\n", ADC_Read(THUMB_PIN));
-        printf(">Index:%d\n", ADC_Read(INDEX_PIN));
-        printf(">Middle:%d\n", ADC_Read(MIDDLE_PIN));
-        printf(">Ring:%d\n", ADC_Read(RING_PIN));
-        printf(">Pinky:%d\n", ADC_Read(PINKY_PIN));
+        printf(">Thumb:%d\n", ADC_Read_2(THUMB_PIN));
+        printf(">Index:%d\n", ADC_Read_2(INDEX_PIN));
+        printf(">Middle:%d\n", ADC_Read_2(MIDDLE_PIN));
+        printf(">Ring:%d\n", ADC_Read_2(RING_PIN));
+        printf(">Pinky:%d\n", ADC_Read_2(PINKY_PIN));
 #endif // PIEZO_TELEPLOT
 
 #if defined(SONG_TEST_SONG) || defined(HAPPY_BIRTHDAY_SONG)

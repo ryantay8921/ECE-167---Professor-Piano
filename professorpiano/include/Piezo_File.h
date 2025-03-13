@@ -28,7 +28,7 @@ Alternatively, I might just use a function for the song instead of a state machi
 // INCLUDES ***************************************************************************************
 #include <stdio.h>
 #include <stdlib.h>
-#include <ADC.h>
+#include <ADC_2.h>
 #include <string.h>
 #include <timers.h>
 #include <leds.h>
@@ -36,8 +36,8 @@ Alternatively, I might just use a function for the song instead of a state machi
 // #include <NoteFrequencies.h>
 
 // DEFINE TESTS ***********************************************************************************
-// #define EXCLUDE_MAIN
-// #define PIEZO
+#define EXCLUDE_MAIN
+#define PIEZO
 // #define PIEZO_CALIBRATE
 #define PIEZO_TELEPLOT
 // #define PIEZO_FREEPLAY
@@ -53,6 +53,9 @@ Alternatively, I might just use a function for the song instead of a state machi
 
 #define HARDCODED
 #ifdef HARDCODED
+#define Calibrate_B_Thumb_BlackKey 58
+#define Calibrate_B_Thumb_WhiteKey 100
+
 #define Calibrate_Thumb_BlackKey 58
 #define Calibrate_Thumb_WhiteKey 100
 
@@ -67,13 +70,16 @@ Alternatively, I might just use a function for the song instead of a state machi
 
 #define Calibrate_Pinky_BlackKey 55
 #define Calibrate_Pinky_WhiteKey 100
+
+#define Calibrate_A_Pinky_BlackKey 55
+#define Calibrate_A_Pinky_WhiteKey 100
 #endif // HARDCODED
 
 #define NOISE_THRESHOLD 40
 
 // PINOUTS ****************************************************************************************
 
-#define B_THUMB_PIN 
+#define B_THUMB_PIN ADC_6   // Pin 21 - Piezo Sensor (ADC_6)   PA6
 #define THUMB_PIN   ADC_0   // Pin 36 - Piezo Sensor (ADC_0)   PA0
 #define INDEX_PIN   ADC_1   // Pin 37 - Piezo Sensor (ADC_1)   PA1
 #define MIDDLE_PIN  ADC_2   // Pin 38 - Piezo Sensor (ADC_2)   PC0
@@ -83,11 +89,13 @@ Alternatively, I might just use a function for the song instead of a state machi
 // Ground                           Pin 42 - Ground                 GND
 
 // LEDS (on board LEDs for now)
-#define LED_THUMB_PIN   0b00000001
-#define LED_INDEX_PIN   0b00000010
-#define LED_MIDDLE_PIN  0b00000100
-#define LED_RING_PIN    0b00001000
-#define LED_PINKY_PIN   0b00010000
+#define LED_B_THUMB_PIN 0b00000001
+#define LED_THUMB_PIN   0b00000010
+#define LED_INDEX_PIN   0b00000100
+#define LED_MIDDLE_PIN  0b00001000
+#define LED_RING_PIN    0b00010000
+#define LED_PINKY_PIN   0b00100000
+#define LED_A_PINKY_PIN 0b01000000
 #define LED_ALL_PINS    0b11111111
 #define LED_OFF_PINS    0b00000000
 // GLOBAL VARIABLES *******************************************************************************
@@ -96,11 +104,13 @@ Alternatively, I might just use a function for the song instead of a state machi
 typedef enum
 {
     Unknown = 0,
-    Thumb = 1,
-    Index = 2,
-    Middle = 3,
-    Ring = 4,
-    Pinky = 5
+    B_Thumb = 1,
+    Thumb = 2,
+    Index = 3,
+    Middle = 4,
+    Ring = 5,
+    Pinky = 6,
+    A_Pinky = 7
 } Finger_t;
 
 
@@ -128,13 +138,13 @@ typedef enum
 } Note_t;
 
 // LOOKUP TABLES **********************************************************************************
-extern const Note_t NOTE_MAP[5][2];
+extern const Note_t NOTE_MAP[7][2];
 extern const char *HAPPY_BIRTHDAY[];
 extern const char *SONG_TEST[];
 extern const char *SONG_TEST2[];
 extern const char *GetNoteString(Note_t note);
-extern const uint8_t FINGER_PIN[6];
-extern const uint8_t LED_PIN[6];
+extern const uint8_t FINGER_PIN[8];
+extern const uint8_t LED_PIN[8];
 
 // Define the number of octaves and notes
 #define NUM_OCTAVES 8  // From Octave 0 to Octave 7
