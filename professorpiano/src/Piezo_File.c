@@ -289,17 +289,19 @@ void Piezo_Init()
     HAL_Delay(1000);
 
     // Calibrate thresholds for each finger
+    MeasureKeyPressThresholds(B_Thumb, &Calibrate_B_Thumb_BlackKey, &Calibrate_B_Thumb_WhiteKey);
     MeasureKeyPressThresholds(Thumb, &Calibrate_Thumb_BlackKey, &Calibrate_Thumb_WhiteKey);
     MeasureKeyPressThresholds(Index, &Calibrate_Index_BlackKey, &Calibrate_Index_WhiteKey);
     MeasureKeyPressThresholds(Middle, &Calibrate_Middle_BlackKey, &Calibrate_Middle_WhiteKey);
     MeasureKeyPressThresholds(Ring, &Calibrate_Ring_BlackKey, &Calibrate_Ring_WhiteKey);
     MeasureKeyPressThresholds(Pinky, &Calibrate_Pinky_BlackKey, &Calibrate_Pinky_WhiteKey);
+    MeasureKeyPressThresholds(A_Pinky, &Calibrate_A_Pinky_BlackKey, &Calibrate_A_Pinky_WhiteKey);
 
     printf("Calibration complete!\n");
-    printf("BlackKey Thresholds: Thumb = %d, Index = %d, Middle = %d, Ring = %d, Pinky = %d\n",
-           Calibrate_Thumb_BlackKey, Calibrate_Index_BlackKey, Calibrate_Middle_BlackKey, Calibrate_Ring_BlackKey, Calibrate_Pinky_BlackKey);
-    printf("WhiteKey Thresholds: Thumb = %d, Index = %d, Middle = %d, Ring = %d, Pinky = %d\n",
-           Calibrate_Thumb_WhiteKey, Calibrate_Index_WhiteKey, Calibrate_Middle_WhiteKey, Calibrate_Ring_WhiteKey, Calibrate_Pinky_WhiteKey);
+    printf("BlackKey Thresholds: B_Thumb = %d, Thumb = %d, Index = %d, Middle = %d, Ring = %d, Pinky = %d, A_Pinky = %d\n",
+           Calibrate_B_Thumb_BlackKey, Calibrate_Index_BlackKey, Calibrate_Middle_BlackKey, Calibrate_Ring_BlackKey, Calibrate_Pinky_BlackKey, Calibrate_A_Pinky_BlackKey);
+    printf("WhiteKey Thresholds: B_Thumb = %d, Thumb = %d, Index = %d, Middle = %d, Ring = %d, Pinky = %d, A_Pinky = %d\n",
+        Calibrate_B_Thumb_WhiteKey, Calibrate_Thumb_WhiteKey, Calibrate_Index_WhiteKey, Calibrate_Middle_WhiteKey, Calibrate_Ring_WhiteKey, Calibrate_Pinky_WhiteKey, Calibrate_A_Pinky_WhiteKey);
     printf("---------------------------------------------------------------\n");
     printf("---------------------------------------------------------------\n");
 }
