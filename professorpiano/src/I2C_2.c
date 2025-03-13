@@ -159,7 +159,9 @@
  {
      HAL_StatusTypeDef ret;
      I2CAddress = I2CAddress << 1; // Use 8-bit address.
- 
+
+    //  printf("I2C Write: Addr=0x%X, Reg=0x%X, Data=0x%X\n", I2CAddress >> 1, deviceRegisterAddress, data);
+
      ret = HAL_I2C_Mem_Write(
          &hi2c2,
          I2CAddress,
@@ -171,7 +173,7 @@
      );
      if (ret != HAL_OK)
      {
-         printf("I2C Tx Error on write data\r\n");
+        // printf("I2C Tx Error on write data\r\n");
          return ERROR;
      }
  
@@ -224,31 +226,70 @@
  * @brief Scan the I2C bus for devices.
  * @param hi2c  Pointer to an initialized I2C_HandleTypeDef (e.g., &hI2C2 or &hi2c2).
  */
-void I2C_ScanBus_A(void)
+void I2C_ScanBus_BNO055_A(void)
 {
-    printf("Starting I2C_A scan...\r\n");
+    printf("Starting BNO055_A scan...\r\n");
     HAL_StatusTypeDef ret;
-    
-    for (uint8_t addr = 40; addr < 41; addr++)
+
+    ret = HAL_I2C_IsDeviceReady(&hi2c2, 40 << 1, 1, 100);
+    if (ret == HAL_OK)
     {
-        // The STM32 HAL expects the 8-bit address, so we shift our 7-bit address by 1.
-        // "Trials = 1" means we try once; "Timeout = 100" is 100ms per attempt (tweak as desired).
-        ret = HAL_I2C_IsDeviceReady(&hi2c2, addr << 1, 1, 100);
-        if (ret == HAL_OK)
-        {
-            // We got an ACK at "addr"
-            printf("I2C_A device found at 7-bit address 0x%02X\r\n", addr);
-        }
+        // We got an ACK at "addr"
+        printf("BNO055_A device found at 7-bit address 0x%02X\r\n", 40 << 1);
     }
-    printf("I2C_A scan complete.\r\n");
+    
+    printf("BNO055_A scan complete.\r\n");
 }
 
-void I2C_ScanBus_B(void)
+void I2C_ScanBus_BNO055_B(void)
 {
-    printf("Starting I2C_B scan...\r\n");
+    printf("Starting BNO055_B scan...\r\n");
+    HAL_StatusTypeDef ret;
+
+    ret = HAL_I2C_IsDeviceReady(&hi2c2, 41 << 1, 1, 100);
+    if (ret == HAL_OK)
+    {
+        // We got an ACK at "addr"
+        printf("BNO055_B device found at 7-bit address 0x%02X\r\n", 41 << 1);
+    }
+    printf("BNO055_B scan complete.\r\n");
+}
+
+void I2C_ScanBus_LCD_ADDRESS(void)
+{
+    printf("Starting LCD scan...\r\n");
     HAL_StatusTypeDef ret;
     
-    for (uint8_t addr = 41; addr < 41; addr++)
+
+    ret = HAL_I2C_IsDeviceReady(&hi2c2, (0x7c>>1) << 1, 1, 100);
+    if (ret == HAL_OK)
+    {
+        // We got an ACK at "addr"
+        printf("LCD device found at 7-bit address 0x%02X\r\n", (0x7c>>1) << 1);
+    }
+    printf("LCD scan complete.\r\n");
+}
+
+void I2C_ScanBus_RGB_ADDRESS(void)
+{
+    printf("Starting RGB scan...\r\n");
+    HAL_StatusTypeDef ret;
+    
+    ret = HAL_I2C_IsDeviceReady(&hi2c2, (0x5A>>1) << 1, 1, 100);
+    if (ret == HAL_OK)
+    {
+        // We got an ACK at "addr"
+        printf("RGB device found at 7-bit address 0x%02X\r\n", (0x5A>>1) << 1);
+    }
+    printf("RGB scan complete.\r\n");
+}
+
+void I2C_ScanBus(void)
+{
+    printf("Starting I2C scan...\r\n");
+    HAL_StatusTypeDef ret;
+    
+    for (uint8_t addr = 0; addr < 128; addr++)
     {
         // The STM32 HAL expects the 8-bit address, so we shift our 7-bit address by 1.
         // "Trials = 1" means we try once; "Timeout = 100" is 100ms per attempt (tweak as desired).
@@ -256,8 +297,8 @@ void I2C_ScanBus_B(void)
         if (ret == HAL_OK)
         {
             // We got an ACK at "addr"
-            printf("I2C_B device found at 7-bit address 0x%02X\r\n", addr);
+            printf("I2C device found at 7-bit address 0x%02X\r\n", addr << 1);
         }
     }
-    printf("I2C_B scan complete.\r\n");
+    printf("I2C scan complete.\r\n");
 }
