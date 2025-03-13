@@ -20,7 +20,6 @@
 
 // DEFINE VARIABLES *********************************************************************
 
-
 // PIEZO ----------
 // #define WhiteKey 100
 // #define BlackKey 60
@@ -61,19 +60,20 @@ int main(void)
         Error_Handler_3();
     }
 
+    OFF_LEDS();
 
 #ifdef I2S
     startVoice(0, 261.6f, 0.25f);
     startVoice(1, 329.6f, 0.25f);
     startVoice(2, 392.0f, 0.25f);
     startVoice(3, 523.3f, 0.25f);
-    GPIO_WritePin_2(GPIO_0, HIGH);  
-    GPIO_WritePin_2(GPIO_1, HIGH);  
-    GPIO_WritePin_2(GPIO_2, HIGH);  
-    GPIO_WritePin_2(GPIO_3, HIGH);  
-    GPIO_WritePin_2(GPIO_4, HIGH);  
-    GPIO_WritePin_2(GPIO_5, HIGH);  
-    GPIO_WritePin_2(GPIO_6, HIGH);  
+    GPIO_WritePin_2(GPIO_0, HIGH);
+    GPIO_WritePin_2(GPIO_1, HIGH);
+    GPIO_WritePin_2(GPIO_2, HIGH);
+    GPIO_WritePin_2(GPIO_3, HIGH);
+    GPIO_WritePin_2(GPIO_4, HIGH);
+    GPIO_WritePin_2(GPIO_5, HIGH);
+    GPIO_WritePin_2(GPIO_6, HIGH);
 
     // Initialize the LCD with 16 columns, 2 rows, standard addresses:
     DFRobot_RGBLCD_Init(&myLCD, 16, 2, LCD_ADDRESS, RGB_ADDRESS);
@@ -96,7 +96,6 @@ int main(void)
     {
         updateOctave(BNO055_ADDRESS_A);
         updateOctave(BNO055_ADDRESS_B);
-
     }
 
 #endif // OCTAVE_TEST
@@ -112,14 +111,34 @@ int main(void)
 #ifdef PIEZO_FREEPLAY
 
         uint32_t currentTime = TIMERS_GetMilliSeconds();
-        // PiezoMovingPeakDetector(Piezo_Read_Index);
+
+        uint16_t Piezo_Read_Index[7] =
+            {
+                ADC_Read_2(B_THUMB_PIN),
+                ADC_Read_2(THUMB_PIN),
+                ADC_Read_2(INDEX_PIN),
+                ADC_Read_2(MIDDLE_PIN),
+                ADC_Read_2(RING_PIN),
+                ADC_Read_2(PINKY_PIN),
+                ADC_Read_2(A_PINKY_PIN)};
 
         // Process all fingers
-        for (int i = 1; i < 8; i++)
-        {
-            uint16_t peak = PiezoMovingPeakDetector(FINGER_PIN[i], (Finger_t)i, currentTime);
-            // printf("Finger %d Peak: %d\n", i, peak);
-        }
+        for (int i = 0; i < 7; i++)
+            {
+                uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i, currentTime);
+                if (peak > NOISE_THRESHOLD)
+                // if (validPeakDetected == 1)
+                {
+                    // Check if the played note matches the expected note
+                    KeyType_t keyType = WhiteOrBlackKey(peak, (Finger_t)i);
+                    if ((keyType == 0) || (keyType == 1))
+                    {
+                        const char *played_note = GetNoteString(NOTE_MAP[i][keyType]);
+                        SET_LEDS(played_note);
+                        printf("Finger %d played note: %s\n", i, played_note);
+                    }
+                }
+            }
 #endif // PIEZO_FREEPLAY
 
 #ifdef PIEZO_TELEPLOT

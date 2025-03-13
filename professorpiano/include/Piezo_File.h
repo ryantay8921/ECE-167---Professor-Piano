@@ -38,18 +38,18 @@ Alternatively, I might just use a function for the song instead of a state machi
 // DEFINE TESTS ***********************************************************************************
 // #define EXCLUDE_MAIN
 #define PIEZO
-#define PIEZO_CALIBRATE
+// #define PIEZO_CALIBRATE
 // #define PIEZO_TELEPLOT
-// #define PIEZO_FREEPLAY
+#define PIEZO_FREEPLAY
+// #define SONG_TEST_SONG
 
-// #define HARDCODED
+#define HARDCODED
 #define SOUND
 
-#define SONG_TEST_SONG
 // #define TWINKLETWINKLE_SONG
 
 // DEFINES ****************************************************************************************
-#define PRINT_FLAG 0
+#define PRINT_FLAG 1
 #define SLOW_PRINTING 100
 
 // #ifdef HARDCODED
@@ -75,7 +75,7 @@ Alternatively, I might just use a function for the song instead of a state machi
 // #define Calibrate_A_Pinky_WhiteKey 100
 // #endif // HARDCODED
 
-#define NOISE_THRESHOLD 40
+#define NOISE_THRESHOLD 45
 
 // PINOUTS ****************************************************************************************
 
@@ -126,18 +126,18 @@ typedef enum
 
 typedef enum
 {
-    Note_C = 1,
-    Note_Cs = 2,
-    Note_D = 3,
-    Note_Ds = 4,
-    Note_E = 5,
-    Note_F = 6,
-    Note_Fs = 7,
-    Note_G = 8,
-    Note_Gs = 9,
-    Note_A = 10,
-    Note_As = 11,
-    Note_B = 12
+    Note_B = 1,
+    Note_C = 2,
+    Note_Cs = 3,
+    Note_D = 4,
+    Note_Ds = 5,
+    Note_E = 6,
+    Note_F = 7,
+    Note_Fs = 8,
+    Note_G = 9,
+    Note_Gs = 10,
+    Note_A = 11,
+    Note_As = 12
 } Note_t;
 
 // LOOKUP TABLES **********************************************************************************
@@ -161,6 +161,11 @@ extern const float NOTE_FREQUENCIES[NUM_OCTAVES][NUM_NOTES];
  * @param whiteKeyThreshold Pointer to store the white key threshold.
  */
 void MeasureKeyPressThresholds(Finger_t finger, uint16_t *blackKeyThreshold, uint16_t *whiteKeyThreshold);
+
+/**
+ * @brief Turns off all LEDs.
+ */
+void OFF_LEDS(void);
 
 /**
  * @brief Sets the LEDs to indicate the played note.
