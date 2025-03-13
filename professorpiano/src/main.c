@@ -12,7 +12,7 @@
 #include <wav_packet_reader.h>
 #include <Piezo_File.h>
 #include <math.h>
-#include <DFRobot.h>
+#include <DFRobot_LCD.h>
 #include <Octave.h>
 
 // PINOUTS ******************************************************************************
@@ -37,6 +37,7 @@
 // Global Variables *********************************************************************
 
 // **************************************************************************************
+DFRobot_RGBLCD_t myLCD;
 
 #ifndef EXCLUDE_MAIN
 int main(void)
@@ -54,14 +55,6 @@ int main(void)
         Error_Handler_3();
     }
 
-    // LCD_Init(); // Initialize LCD
-    // LCD_SetBacklight(255, 0, 0); // Set backlight to Red
-    // LCD_Clear();
-    // LCD_SetCursor(0, 0);
-    // LCD_Print("Hello ECE167!");
-    // LCD_SetCursor(0, 1);
-    // LCD_Print("Ryan Taylor");
-
 
 #ifdef I2S
     startVoice(0, 261.6f, 0.25f);
@@ -75,6 +68,13 @@ int main(void)
     GPIO_WritePin_2(GPIO_4, HIGH);  
     GPIO_WritePin_2(GPIO_5, HIGH);  
     GPIO_WritePin_2(GPIO_6, HIGH);  
+
+    // Initialize the LCD with 16 columns, 2 rows, standard addresses:
+    DFRobot_RGBLCD_Init(&myLCD, 16, 2, LCD_ADDRESS, RGB_ADDRESS);
+    DFRobot_RGBLCD_Clear(&myLCD);
+    DFRobot_RGBLCD_SetCursor(&myLCD, 0, 0);
+    DFRobot_RGBLCD_Print(&myLCD, "PIANO PROFESSOR!");
+    DFRobot_RGBLCD_SetColor(&myLCD, BLUE);
 
     while (1)
     {

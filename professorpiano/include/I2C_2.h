@@ -8,7 +8,14 @@
  #ifndef I2C_H_2
  #define	I2C_H_2
  
- 
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <stdint.h>
+ #include "stm32f4xx_hal.h"
+ #include "stm32f4xx_hal_i2c.h"
+
+ I2C_HandleTypeDef hi2c2;
+
  /** I2C_Init()
   *
   * Initializes the I2C System at standard speed (100Kbps).
@@ -59,9 +66,10 @@
  int I2C_ReadInt_2(char I2CAddress, char deviceRegisterAddress, char isBigEndian);
  
  
- #define MCP4725_ADDRESS 0x60  // Change if your board uses a different address
-
-void I2C_ScanBus_A(void);
-void I2C_ScanBus_B(void);
+void I2C_ScanBus_BNO055_A(void);
+void I2C_ScanBus_BNO055_B(void);
+void I2C_ScanBus_LCD_ADDRESS(void);
+void I2C_ScanBus_RGB_ADDRESS(void);
+void I2C_ScanBus(void);
 
 #endif

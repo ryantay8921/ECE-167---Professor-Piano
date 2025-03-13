@@ -258,11 +258,11 @@
  int8_t BNO055_Init_2(uint8_t address)
     {
     if(address == BNO055_ADDRESS_A){
-        I2C_ScanBus_A();
+        I2C_ScanBus_BNO055_A();
     }
 
     if(address == BNO055_ADDRESS_B){
-        I2C_ScanBus_B();
+        I2C_ScanBus_BNO055_B();
     }
      TIMER_Init(); // Initialize timer module for delay functions.
      if (I2C_Init_2() != SUCCESS)
