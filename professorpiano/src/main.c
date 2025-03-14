@@ -53,7 +53,7 @@ int main(void)
     TIMER_Init();
     I2S_Init();
     BNO055_Init_2(BNO055_ADDRESS_A);
-    BNO055_Init_2(BNO055_ADDRESS_B);
+    // BNO055_Init_2(BNO055_ADDRESS_B);
     InitSineTable();
     if (HAL_I2S_Transmit_DMA(&hi2s1, (uint16_t *)i2sTxBuffer, AUDIO_BUFFER_SIZE) != HAL_OK)
     {

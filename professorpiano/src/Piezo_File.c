@@ -35,6 +35,8 @@ Alternatively, I might just use a function for the song instead of a state machi
 #include "I2S.h"
 #include <GPIO_2.h>
 #include <math.h>
+#include <Octave.h>
+#include <BNO055_2.h>
 
 // DEFINE TESTS ***********************************************************************************
 
@@ -453,7 +455,9 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
             // #ifndef SOUND
             // Get the frequency of the played note
             Note_t noteEnum = NOTE_MAP[finger][keyType];
-            uint8_t octave = 4; // Assuming octave 4 for simplicity
+            // uint8_t octave = 5; // Assuming octave 4 for simplicity
+            int octave = updateOctave(BNO055_ADDRESS_A);
+            printf("Octave: %d\n", octave);
             frequency = GetNoteFrequency(noteEnum, octave, keyType);
             STARTSOUNDTIME = TIMERS_GetMilliSeconds();
 

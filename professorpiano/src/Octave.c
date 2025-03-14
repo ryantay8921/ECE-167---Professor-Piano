@@ -58,5 +58,10 @@ int updateOctave(int address)
 
             lastOctaveChangeTime = currentTime;
         }
+        else 
+        {
+            currentOctave = STARTING_OCTAVE;
+            return currentOctave;
+        }
     }
 }

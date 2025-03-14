@@ -17,9 +17,9 @@
 // Octave settings
 #define OCTAVE_CHANGE_COOLDOWN 300  // Cooldown in milliseconds
 #define OCTAVE_HYSTERESIS 500        // Prevents small oscillations
-#define OCTAVE_MIN 1
-#define OCTAVE_MAX 3
-#define STARTING_OCTAVE 2
+#define OCTAVE_MIN 4
+#define OCTAVE_MAX 6
+#define STARTING_OCTAVE 5
 
 int updateOctave(int address);
 float trapezoidal_average(float *samples, float new_value);
