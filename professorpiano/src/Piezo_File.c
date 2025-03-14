@@ -1,24 +1,23 @@
-/*
- *   File: Piezo_File.c
- *   Author: Cole Schreiner
- *   Date Created: 3/6/2025
- *   Description:
- *      State Machine for the Piezo sensor.
- *      It will switch between states depending on if the correct note is being played for given a song.
- *      Correct note is determined by the state machine expecting a specific finger to play white or black keys.
- *      For the right hand, it starts in Middle c (unless BNO055 is used to change the octave).
- *      Fingers are as follows:
- *           Thumb = C
- *           Index = D
- *           Middle = E
- *           Ring = F
- *           Pinky = G
- *      Sharp/Flat notes for right hand:
- *           Thumb = C#
- *           Index = D#
- *           Middle = F#
- *           Ring = G#
- *           Pinky = A#
+/**
+ *   @file: Piezo_File.c
+ *   @author: Cole Schreiner
+ *   @date Created: 3/6/2025
+ *   @details: State Machine for the Piezo sensor.
+ *      @brief It will switch between states depending on if the correct note is being played for given a song.
+ *      @brief Correct note is determined by the state machine expecting a specific finger to play white or black keys.
+ *      @brief For the right hand, it starts in Middle c (unless BNO055 is used to change the octave).
+ *      @brief Fingers are as follows:
+ *      @brief      Thumb = C
+ *      @brief      Index = D
+ *      @brief      Middle = E
+ *      @brief      Ring = F
+ *      @brief      Pinky = G
+ *      @brief Sharp/Flat notes for right hand:
+ *      @brief      Thumb = C#
+ *      @brief      Index = D#
+ *      @brief      Middle = F#
+ *      @brief      Ring = G#
+ *      @brief      Pinky = A#
  */
 /*
 Alternatively, I might just use a function for the song instead of a state machine.
@@ -89,8 +88,10 @@ static uint16_t Calibrate_A_Pinky_BlackKey = 55;
 static uint16_t Calibrate_A_Pinky_WhiteKey = 100;
 #endif // HARDCODED
 
-uint32_t STARTSOUNDTIME = 0;   // Time when the sound started
-uint32_t SOUND_DURATION = 500; // Duration of the sound
+int isVoiceActive[MAX_VOICES] = {0};       // Array to track active voices
+float voiceFrequency[MAX_VOICES] = {0.0f}; // Frequencies of the active voices
+uint32_t STARTSOUNDTIME[MAX_VOICES] = {0}; // Time when the sound started
+uint32_t SOUND_DURATION = 500;             // Duration of the sound
 // TYPEDEFS ***************************************************************************************
 
 // LOOKUP TABLES **********************************************************************************
@@ -219,29 +220,29 @@ const uint8_t LED_PIN[8] = {
 const float NOTE_FREQUENCIES[NUM_OCTAVES][NUM_NOTES] = {
     // Notes go: B, C,      C#,             D,      D#,         E,          F,          F#,         G,          G#, A, A#
     // Octave 0
-    // {16.35f,    17.32f,     18.35f,     19.45f,     20.60f,     21.83f,     23.12f,     24.50f,     25.96f,     27.50f,     29.14f} 
+    // {16.35f,    17.32f,     18.35f,     19.45f,     20.60f,     21.83f,     23.12f,     24.50f,     25.96f,     27.50f,     29.14f}
     // Octave 1
-    {30.87f,    32.70f,     34.65f,     36.71f,     38.89f,     41.20f,     43.65f,     46.25f,     49.00f,     51.91f,     55.00f,     58.27f},
+    {30.87f, 32.70f, 34.65f, 36.71f, 38.89f, 41.20f, 43.65f, 46.25f, 49.00f, 51.91f, 55.00f, 58.27f},
     // Octave 2
-    {61.74f,    65.41f,     69.30f,     73.42f,     77.78f,     82.41f,     87.31f,     92.50f,     98.00f,     103.83f,    110.00f,    116.54f},
+    {61.74f, 65.41f, 69.30f, 73.42f, 77.78f, 82.41f, 87.31f, 92.50f, 98.00f, 103.83f, 110.00f, 116.54f},
     // Octave 3
-    {123.47f,   130.81f,    138.59f,    146.83f,    155.56f,    164.81f,    174.61f,    184.99f,    196.00f,    207.65f,    220.00f,    233.08f},
+    {123.47f, 130.81f, 138.59f, 146.83f, 155.56f, 164.81f, 174.61f, 184.99f, 196.00f, 207.65f, 220.00f, 233.08f},
     // Octave 4
-    {246.94f,   261.63f,    277.18f,    293.66f,    311.13f,    329.63f,    349.23f,    369.99f,    392.00f,    415.30f,    440.00f,    466.16f},
+    {246.94f, 261.63f, 277.18f, 293.66f, 311.13f, 329.63f, 349.23f, 369.99f, 392.00f, 415.30f, 440.00f, 466.16f},
     // Octave 5
-    {493.88f,   523.25f,    554.37f,    587.33f,    622.25f,    659.25f,    698.46f,    739.99f,    783.99f,    830.61f,    880.00f,    932.33f},
+    {493.88f, 523.25f, 554.37f, 587.33f, 622.25f, 659.25f, 698.46f, 739.99f, 783.99f, 830.61f, 880.00f, 932.33f},
     // Octave 6
-    {987.77f,   1046.50f,   1108.73f,   1174.66f,   1244.51f,   1318.51f,   1396.91f,   1479.98f,   1567.98f,   1661.22f,   1760.00f,   1864.66f},
+    {987.77f, 1046.50f, 1108.73f, 1174.66f, 1244.51f, 1318.51f, 1396.91f, 1479.98f, 1567.98f, 1661.22f, 1760.00f, 1864.66f},
     // Octave 7
-    {1975.53f,  2093.00f,   2217.46f,   2349.32f,   2489.02f,   2637.02f,   2793.83f,   2959.96f,   3135.96f,   3322.44f,   3520.00f,   3729.31f},
+    {1975.53f, 2093.00f, 2217.46f, 2349.32f, 2489.02f, 2637.02f, 2793.83f, 2959.96f, 3135.96f, 3322.44f, 3520.00f, 3729.31f},
     // Octave 8
-    {3951.07f,  4186.01f,   4434.92f,   4698.63f,   4978.03f,   5274.04f,   5587.65f,   5919.91f,   6271.93f,   6644.88f,   7040.00f,   7458.62f}};
+    {3951.07f, 4186.01f, 4434.92f, 4698.63f, 4978.03f, 5274.04f, 5587.65f, 5919.91f, 6271.93f, 6644.88f, 7040.00f, 7458.62f}};
 
-/* 
+/*
 const float NOTE_FREQUENCIES[NUM_OCTAVES][NUM_NOTES] = {
     // Notes go: C, C#, D, D#, E, F, F#, G, G#, A, A#, B
     // Octave 0
-    // {16.35f,    17.32f,     18.35f,     19.45f,     20.60f,     21.83f,     23.12f,     24.50f,     25.96f,     27.50f,     29.14f,  30.87f} 
+    // {16.35f,    17.32f,     18.35f,     19.45f,     20.60f,     21.83f,     23.12f,     24.50f,     25.96f,     27.50f,     29.14f,  30.87f}
     // Octave 1
     {32.70f,     34.65f,     36.71f,     38.89f,     41.20f,     43.65f,     46.25f,     49.00f,     51.91f,     55.00f,     58.27f,    61.74f},
     // Octave 2
@@ -261,7 +262,7 @@ const float NOTE_FREQUENCIES[NUM_OCTAVES][NUM_NOTES] = {
  */
 // ************************************************************************************************
 // Function to get the frequency of a note at a given octave
-/* 
+/*
 static float GetNoteFrequency(Note_t note, uint8_t octave, KeyType_t keyType)
 {
     if (octave >= NUM_OCTAVES)
@@ -455,29 +456,59 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
             // #ifndef SOUND
             // Get the frequency of the played note
             Note_t noteEnum = NOTE_MAP[finger][keyType];
-            // uint8_t octave = 5; // Assuming octave 4 for simplicity
-            int octave = updateOctave(BNO055_ADDRESS_A);
+            uint8_t octave = 4; // Assuming octave 4 for simplicity
+            // int octave = updateOctave(BNO055_ADDRESS_A);
             printf("Octave: %d\n", octave);
             frequency = GetNoteFrequency(noteEnum, octave, keyType);
-            STARTSOUNDTIME = TIMERS_GetMilliSeconds();
 
-            if ((TIMERS_GetMilliSeconds() - STARTSOUNDTIME) < SOUND_DURATION)
+            /*
+                STARTSOUNDTIME = TIMERS_GetMilliSeconds();
+                if ((TIMERS_GetMilliSeconds() - STARTSOUNDTIME) < SOUND_DURATION)
+                {
+                    startVoice(0, frequency, 0.25f); // Start the voice with the calculated frequency
+                    printf("frequency: %f\n", frequency);
+                }
+            */
+            for (int i = 0; i < MAX_VOICES; i++)
             {
-                startVoice(0, frequency, 0.5f); // Start the voice with the calculated frequency
-                printf("frequency: %f\n", frequency);
+                if (!isVoiceActive[i])
+                {
+                    startVoice(i, frequency, 0.25f); // Start the voice with the calculated frequency
+                    STARTSOUNDTIME[i] = TIMERS_GetMilliSeconds();
+                    voiceFrequency[i] = frequency;
+                    isVoiceActive[i] = 1; // Mark this voice as active
+                    printf("Voice %d started: frequency = %f\n", i, frequency);
+                    break;
+                }
             }
-            // #endif // SOUND
         }
         return finalPeak;
     }
-    if ((TIMERS_GetMilliSeconds() - STARTSOUNDTIME) > SOUND_DURATION)
-    {
-        stopVoice(0); // Stop the voice if the duration is exceeded
-        // printf("STOPPING NOTE\n");
-    }
-
+    /*
+        if ((TIMERS_GetMilliSeconds() - STARTSOUNDTIME) > SOUND_DURATION)
+        {
+            stopVoice(0); // Stop the voice if the duration is exceeded
+            // printf("STOPPING NOTE\n");
+        }
+     */
     lastAdcValue[finger] = Piezo_Read;
     return 0;
+}
+
+// Periodically check if any voice has exceeded its duration and stop it
+void StopTheVoicesInYourHead()
+{
+    uint32_t currentTime = TIMERS_GetMilliSeconds();
+
+    for (int i = 0; i < MAX_VOICES; i++)
+    {
+        if (isVoiceActive[i] && (currentTime - STARTSOUNDTIME[i] > SOUND_DURATION))
+        {
+            stopVoice(i); // Stop the voice
+            isVoiceActive[i] = 0;
+            printf("Voice %d stopped\n", i);
+        }
+    }
 }
 
 int WhiteOrBlackKey(int PiezoPeak, Finger_t finger)

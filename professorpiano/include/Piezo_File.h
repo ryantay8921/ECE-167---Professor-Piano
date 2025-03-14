@@ -154,10 +154,19 @@ extern const uint8_t LED_PIN[8];
 extern const float NOTE_FREQUENCIES[NUM_OCTAVES][NUM_NOTES];
 
 // GLOBAL VARIABLES *******************************************************************************
-extern uint32_t STARTSOUNDTIME; // Time when the sound started
-extern uint32_t SOUND_DURATION; // Duration of the sound
+#define MAX_VOICES 3
+extern int isVoiceActive[MAX_VOICES];
+extern float voiceFrequency[MAX_VOICES];
+extern uint32_t STARTSOUNDTIME[MAX_VOICES]; // Time when the sound started
+extern uint32_t SOUND_DURATION;             // Duration of the sound
 
 // FUNCTION PROTOTYPES ****************************************************************************
+/**
+ * @author Cole Schreiner
+ * @brief Tracks expired sounds and stops them if they have exceeded their duration.
+ */
+void StopTheVoicesInYourHead();
+
 /**
  * @brief Measures key press thresholds for a given finger.
  * @param finger The finger being used.

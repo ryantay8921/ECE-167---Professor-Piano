@@ -139,11 +139,13 @@ int main(void)
                 }
             }
         }
-        if ((TIMERS_GetMilliSeconds() - STARTSOUNDTIME) > SOUND_DURATION)
-        {
-            stopVoice(0); // Stop the voice if the duration is exceeded
-            // printf("STOPPING NOTE\n");
-        }
+        /*
+            if ((TIMERS_GetMilliSeconds() - STARTSOUNDTIME) > SOUND_DURATION)
+            {
+                stopVoice(0); // Stop the voice if the duration is exceeded
+                // printf("STOPPING NOTE\n");
+            }
+        */
 #endif // PIEZO_FREEPLAY
 
 #ifdef PIEZO_TELEPLOT
@@ -159,6 +161,8 @@ int main(void)
 #if defined(SONG_TEST_SONG) || defined(TWINKLETWINKLE_SONG)
         TwinkleTwinkle();
 #endif // SONG_TEST_SONG || TWINKLETWINKLE_SONG
+
+        StopTheVoicesInYourHead();
 
         HAL_Delay(20);
         // i++;
