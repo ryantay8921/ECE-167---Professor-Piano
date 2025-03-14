@@ -78,7 +78,6 @@ Alternatively, I might just use a function for the song instead of a state machi
 #define NOISE_THRESHOLD 45
 
 // PINOUTS ****************************************************************************************
-
 #define B_THUMB_PIN ADC_6   // Pin 21 - Piezo Sensor (ADC_6)   PA6
 #define THUMB_PIN   ADC_0   // Pin 36 - Piezo Sensor (ADC_0)   PA0
 #define INDEX_PIN   ADC_1   // Pin 37 - Piezo Sensor (ADC_1)   PA1
