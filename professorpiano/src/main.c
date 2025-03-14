@@ -24,12 +24,12 @@
 // #define WhiteKey 100
 // #define BlackKey 60
 // DEFINE TESTS *************************************************************************
-// #define OCTAVE_TEST
+//  #define OCTAVE_TEST
 
 // #define I2S
 
 // // #define EXCLUDE_MAIN
-// #define PIEZO
+ // #define PIEZO
 // // #define PIEZO_CALIBRATE
 // // #define PIEZO_TELEPLOT
 // // #define PIEZO_FREEPLAY
@@ -59,7 +59,11 @@ int main(void)
     {
         Error_Handler_3();
     }
-
+    DFRobot_RGBLCD_Init(&myLCD, 16, 2, LCD_ADDRESS, RGB_ADDRESS);
+    DFRobot_RGBLCD_Clear(&myLCD);
+    DFRobot_RGBLCD_SetCursor(&myLCD, 0, 0);
+    DFRobot_RGBLCD_Print(&myLCD, "PIANO PROFESSOR!");
+    DFRobot_RGBLCD_SetColor(&myLCD, BLUE);
     OFF_LEDS();
 
 #ifdef I2S
@@ -95,7 +99,8 @@ int main(void)
     while (TRUE)
     {
         updateOctave(BNO055_ADDRESS_A);
-        updateOctave(BNO055_ADDRESS_B);
+        printf("Octave: %d\n", currentOctave);
+        // updateOctave(BNO055_ADDRESS_B);
     }
 
 #endif // OCTAVE_TEST
@@ -121,6 +126,9 @@ int main(void)
                 ADC_Read_2(RING_PIN),
                 ADC_Read_2(PINKY_PIN),
                 ADC_Read_2(A_PINKY_PIN)};
+
+        // updateOctave(BNO055_ADDRESS_A);
+        // printf("Octave: %d\n", currentOctave);
 
         // Process all fingers
         for (int i = 0; i < 7; i++)

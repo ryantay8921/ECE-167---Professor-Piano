@@ -38,30 +38,30 @@ int updateOctave(int address)
 
     if (currentTime - lastOctaveChangeTime > OCTAVE_CHANGE_COOLDOWN)
     {
-        if (moveRight && !moveLeft && currentOctave < OCTAVE_MAX)
+        if (moveRight && !moveLeft && currentOctave > OCTAVE_MIN)
+        {
+            currentOctave--;
+#ifdef PRINT_OCTAVE_CHANGE
+            printf("Octave Down! Current Octave: %d\n", currentOctave);
+#endif
+            lastOctaveChangeTime = currentTime;
+            return currentOctave;
+        }
+        else if (moveLeft && !moveRight && currentOctave < OCTAVE_MAX)
         {
             currentOctave++;
-            return currentOctave;
+
 #ifdef PRINT_OCTAVE_CHANGE
             printf("Octave Up! Current Octave: %d\n", currentOctave);
 #endif
-            lastOctaveChangeTime = currentTime;
-        }
-        else if (moveLeft && !moveRight && currentOctave > OCTAVE_MIN)
-        {
-            currentOctave--;
-            return currentOctave;
-#ifdef PRINT_OCTAVE_CHANGE
-
-            printf("Octave Down! Current Octave: %d\n", currentOctave);
-#endif
 
             lastOctaveChangeTime = currentTime;
-        }
-        else 
-        {
-            currentOctave = STARTING_OCTAVE;
             return currentOctave;
         }
+        // else
+        // {
+        //     currentOctave = STARTING_OCTAVE;
+        //     return currentOctave;
+        // }
     }
 }

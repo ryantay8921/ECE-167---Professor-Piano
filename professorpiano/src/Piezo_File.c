@@ -36,6 +36,7 @@ Alternatively, I might just use a function for the song instead of a state machi
 #include <math.h>
 #include <Octave.h>
 #include <BNO055_2.h>
+#include <DFRobot_LCD.h>
 
 // DEFINE TESTS ***********************************************************************************
 
@@ -92,6 +93,7 @@ int isVoiceActive[MAX_VOICES] = {0};       // Array to track active voices
 float voiceFrequency[MAX_VOICES] = {0.0f}; // Frequencies of the active voices
 uint32_t STARTSOUNDTIME[MAX_VOICES] = {0}; // Time when the sound started
 uint32_t SOUND_DURATION = 500;             // Duration of the sound
+
 // TYPEDEFS ***************************************************************************************
 
 // LOOKUP TABLES **********************************************************************************
@@ -452,14 +454,19 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
                 printf("%s Key Pressed on %d finger (Peak: %d, Note: %s)\n",
                        keyType == WHITE_KEY ? "White" : "Black",
                        finger, finalPeak, note);
+
+                // DFRobot_RGBLCD_SetCursor(&myLCD, 0, 10);
+                // int16_t NOTE = note;
+                // sprintf(&NOTE, "Playing note: %s", note);
+                // DFRobot_RGBLCD_Print(&myLCD, NOTE);
             }
             // #ifndef SOUND
             // Get the frequency of the played note
             Note_t noteEnum = NOTE_MAP[finger][keyType];
             uint8_t octave = 4; // Assuming octave 4 for simplicity
             // int octave = updateOctave(BNO055_ADDRESS_A);
-            printf("Octave: %d\n", octave);
-            frequency = GetNoteFrequency(noteEnum, octave, keyType);
+            printf("Octave: %d\n", currentOctave);
+            frequency = GetNoteFrequency(noteEnum, currentOctave, keyType);
 
             /*
                 STARTSOUNDTIME = TIMERS_GetMilliSeconds();
@@ -473,7 +480,7 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
             {
                 if (!isVoiceActive[i])
                 {
-                    startVoice(i, frequency, 0.25f); // Start the voice with the calculated frequency
+                    startVoice(i, frequency, 0.1f); // Start the voice with the calculated frequency
                     STARTSOUNDTIME[i] = TIMERS_GetMilliSeconds();
                     voiceFrequency[i] = frequency;
                     isVoiceActive[i] = 1; // Mark this voice as active
@@ -735,6 +742,12 @@ int TwinkleTwinkle()
         current_note_index++;
     }
     printf("Congratulations! You played the entire song!\n");
+
+
+    // DFRobot_RGBLCD_SetCursor(&myLCD, 0, 10);
+    // sprintf(&text, "Congratulations! You played the entire song!");
+    // DFRobot_RGBLCD_Print(&myLCD, text);
+
     return 0;
 }
 
