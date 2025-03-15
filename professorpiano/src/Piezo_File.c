@@ -77,8 +77,8 @@ static uint16_t Calibrate_B_Thumb_BlackKey = 50;
 static uint16_t Calibrate_B_Thumb_WhiteKey = 110;
 static uint16_t Calibrate_Thumb_BlackKey = 60;
 static uint16_t Calibrate_Thumb_WhiteKey = 130;
-static uint16_t Calibrate_Index_BlackKey = 60;
-static uint16_t Calibrate_Index_WhiteKey = 110;
+static uint16_t Calibrate_Index_BlackKey = 45;
+static uint16_t Calibrate_Index_WhiteKey = 90;
 static uint16_t Calibrate_Middle_BlackKey = 70;
 static uint16_t Calibrate_Middle_WhiteKey = 300;
 static uint16_t Calibrate_Ring_BlackKey = 50;
@@ -466,7 +466,7 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
             Note_t noteEnum = NOTE_MAP[finger][keyType];
             uint8_t currentOctave = 4; // Assuming octave 4 for simplicity
             // int octave = updateOctave(BNO055_ADDRESS_A);
-            printf("Octave: %d\n", currentOctave);
+            // printf("Octave: %d\n", currentOctave);
             frequency = GetNoteFrequency(noteEnum, currentOctave, keyType);
 
             /*
@@ -490,6 +490,7 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
                 }
             }
         }
+        StopTheVoicesInYourHead();
         return finalPeak;
     }
     /*
@@ -713,8 +714,8 @@ int TwinkleTwinkle()
             {
                 validPeakDetected = 0;
                 uint16_t peak = PiezoMovingPeakDetector(Piezo_Read_Index[i], (Finger_t)i, currentTime);
-                if ((peak > NOISE_THRESHOLD) && (validPeakDetected == 1))
-                // if (validPeakDetected == 1)
+                // if ((peak > NOISE_THRESHOLD) && (validPeakDetected == 1))
+                if (validPeakDetected == 1)
                 {
                     // Check if the played note matches the expected note
                     KeyType_t keyType = WhiteOrBlackKey(peak, (Finger_t)i);
@@ -739,8 +740,9 @@ int TwinkleTwinkle()
                     }
                 }
             }
-            StopTheVoicesInYourHead();
+            // StopTheVoicesInYourHead();
         }
+        // StopTheVoicesInYourHead();
         current_note_index++;
     }
     printf("Congratulations! You played the entire song!\n");
