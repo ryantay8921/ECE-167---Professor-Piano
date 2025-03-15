@@ -77,14 +77,14 @@ static uint16_t Calibrate_B_Thumb_BlackKey = 50;
 static uint16_t Calibrate_B_Thumb_WhiteKey = 110;
 static uint16_t Calibrate_Thumb_BlackKey = 60;
 static uint16_t Calibrate_Thumb_WhiteKey = 130;
-static uint16_t Calibrate_Index_BlackKey = 45;
-static uint16_t Calibrate_Index_WhiteKey = 90;
+static uint16_t Calibrate_Index_BlackKey = 50;
+static uint16_t Calibrate_Index_WhiteKey = 60;
 static uint16_t Calibrate_Middle_BlackKey = 70;
 static uint16_t Calibrate_Middle_WhiteKey = 300;
 static uint16_t Calibrate_Ring_BlackKey = 50;
 static uint16_t Calibrate_Ring_WhiteKey = 170;
 static uint16_t Calibrate_Pinky_BlackKey = 55;
-static uint16_t Calibrate_Pinky_WhiteKey = 110;
+static uint16_t Calibrate_Pinky_WhiteKey = 80;
 static uint16_t Calibrate_A_Pinky_BlackKey = 55;
 static uint16_t Calibrate_A_Pinky_WhiteKey = 100;
 #endif // HARDCODED
@@ -101,12 +101,12 @@ const Note_t NOTE_MAP[7][2] =
     {
         /* WHITE_KEY  BLACK_KEY      FINGER */
         {Note_B, Note_B},  /* B_Thumb */
-        {Note_C, Note_Cs}, /* Thumb */
-        {Note_D, Note_Ds}, /* Index */
+        {Note_C, Note_C}, /* Thumb */
+        {Note_D, Note_D}, /* Index */
         {Note_E, Note_E},  /* Middle */
-        {Note_F, Note_Fs}, /* Ring */
-        {Note_G, Note_Gs}, /* Pinky */
-        {Note_A, Note_As}  /* A_Pinky */
+        {Note_F, Note_F}, /* Ring */
+        {Note_G, Note_G}, /* Pinky */
+        {Note_A, Note_A}  /* A_Pinky */
 };
 
 const char *TWINKLETWINKLE[] =
@@ -456,15 +456,15 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
                        finger, finalPeak, note);
 
                 char textBuf[20];
-                uint16_t NOTE = *note;
-                sprintf(textBuf, "Playing note: %d", NOTE);
+                char NOTE = *note;
+                sprintf(textBuf, "Playing note: %c", NOTE);
                 DFRobot_RGBLCD_SetCursor(&myLCD, 0, 10);
                 DFRobot_RGBLCD_Print(&myLCD, textBuf);
             }
             // #ifndef SOUND
             // Get the frequency of the played note
             Note_t noteEnum = NOTE_MAP[finger][keyType];
-            uint8_t currentOctave = 4; // Assuming octave 4 for simplicity
+            // uint8_t currentOctave = 4; // Assuming octave 4 for simplicity
             // int octave = updateOctave(BNO055_ADDRESS_A);
             // printf("Octave: %d\n", currentOctave);
             frequency = GetNoteFrequency(noteEnum, currentOctave, keyType);
@@ -688,6 +688,11 @@ int TwinkleTwinkle()
         // const char *expected_note = SONG_TEST2[current_note_index];
 
         printf("Play the next note: %s\n", expected_note);
+        char textBuf[20];
+        char NOTE = *expected_note;
+        sprintf(textBuf, "Playing next note: %c", NOTE);
+        DFRobot_RGBLCD_SetCursor(&myLCD, 0, 10);
+        DFRobot_RGBLCD_Print(&myLCD, textBuf);
 
         SET_LEDS(expected_note); // Set the LED for the current note
 

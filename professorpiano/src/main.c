@@ -30,7 +30,7 @@
 
 // // #define EXCLUDE_MAIN
  // #define PIEZO
-// // #define PIEZO_CALIBRATE
+// #define PIEZO_CALIBRATE
 // // #define PIEZO_TELEPLOT
 // // #define PIEZO_FREEPLAY
 
@@ -126,7 +126,7 @@ int main(void)
                 ADC_Read_2(PINKY_PIN),
                 ADC_Read_2(A_PINKY_PIN)};
 
-        // updateOctave(BNO055_ADDRESS_A);
+        updateOctave(BNO055_ADDRESS_A);
         // printf("Octave: %d\n", currentOctave);
 
         // Process all fingers
