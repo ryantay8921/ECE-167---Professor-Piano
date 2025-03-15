@@ -101,12 +101,12 @@ const Note_t NOTE_MAP[7][2] =
     {
         /* WHITE_KEY  BLACK_KEY      FINGER */
         {Note_B, Note_B},  /* B_Thumb */
-        {Note_C, Note_C}, /* Thumb */
-        {Note_D, Note_D}, /* Index */
+        {Note_C, Note_Cs}, /* Thumb */
+        {Note_D, Note_Ds}, /* Index */
         {Note_E, Note_E},  /* Middle */
-        {Note_F, Note_F}, /* Ring */
-        {Note_G, Note_G}, /* Pinky */
-        {Note_A, Note_A}  /* A_Pinky */
+        {Note_F, Note_Fs}, /* Ring */
+        {Note_G, Note_Gs}, /* Pinky */
+        {Note_A, Note_As}  /* A_Pinky */
 };
 
 const char *TWINKLETWINKLE[] =
