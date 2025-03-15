@@ -455,15 +455,16 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
                        keyType == WHITE_KEY ? "White" : "Black",
                        finger, finalPeak, note);
 
-                // DFRobot_RGBLCD_SetCursor(&myLCD, 0, 10);
-                // int16_t NOTE = note;
-                // sprintf(&NOTE, "Playing note: %s", note);
-                // DFRobot_RGBLCD_Print(&myLCD, NOTE);
+                char textBuf[20];
+                uint16_t NOTE = *note;
+                sprintf(textBuf, "Playing note: %d", NOTE);
+                DFRobot_RGBLCD_SetCursor(&myLCD, 0, 10);
+                DFRobot_RGBLCD_Print(&myLCD, textBuf);
             }
             // #ifndef SOUND
             // Get the frequency of the played note
             Note_t noteEnum = NOTE_MAP[finger][keyType];
-            uint8_t octave = 4; // Assuming octave 4 for simplicity
+            uint8_t currentOctave = 4; // Assuming octave 4 for simplicity
             // int octave = updateOctave(BNO055_ADDRESS_A);
             printf("Octave: %d\n", currentOctave);
             frequency = GetNoteFrequency(noteEnum, currentOctave, keyType);
@@ -484,7 +485,7 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
                     STARTSOUNDTIME[i] = TIMERS_GetMilliSeconds();
                     voiceFrequency[i] = frequency;
                     isVoiceActive[i] = 1; // Mark this voice as active
-                    printf("Voice %d started: frequency = %f\n", i, frequency);
+                    // printf("Voice %d started: frequency = %f\n", i, frequency);
                     break;
                 }
             }
@@ -513,7 +514,7 @@ void StopTheVoicesInYourHead()
         {
             stopVoice(i); // Stop the voice
             isVoiceActive[i] = 0;
-            printf("Voice %d stopped\n", i);
+            // printf("Voice %d stopped\n", i);
         }
     }
 }
@@ -738,15 +739,20 @@ int TwinkleTwinkle()
                     }
                 }
             }
+            StopTheVoicesInYourHead();
         }
         current_note_index++;
     }
     printf("Congratulations! You played the entire song!\n");
 
+    char textBuf[25];
+    DFRobot_RGBLCD_SetCursor(&myLCD, 0, 0);
+    sprintf(textBuf, "Congratulations!");
+    DFRobot_RGBLCD_Print(&myLCD, textBuf);
 
-    // DFRobot_RGBLCD_SetCursor(&myLCD, 0, 10);
-    // sprintf(&text, "Congratulations! You played the entire song!");
-    // DFRobot_RGBLCD_Print(&myLCD, text);
+    DFRobot_RGBLCD_SetCursor(&myLCD, 0, 10);
+    sprintf(textBuf, "You finished the song!");
+    DFRobot_RGBLCD_Print(&myLCD, textBuf);
 
     return 0;
 }
