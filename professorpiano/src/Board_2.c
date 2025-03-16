@@ -80,7 +80,6 @@
      __HAL_RCC_PWR_CLK_ENABLE();
      __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE1);
  
-     // 1) Configure the main PLL
      RCC_OscInitStruct.OscillatorType      = RCC_OSCILLATORTYPE_HSE;
      RCC_OscInitStruct.HSEState            = RCC_HSE_ON;
      RCC_OscInitStruct.PLL.PLLState        = RCC_PLL_ON;
@@ -95,7 +94,6 @@
          Error_Handler_2();
      }
  
-     // 2) Select PLL as the system clock source and configure bus clocks
      RCC_ClkInitStruct.ClockType =
            RCC_CLOCKTYPE_SYSCLK
          | RCC_CLOCKTYPE_HCLK
@@ -110,7 +108,6 @@
          Error_Handler_2();
      }
  
-     // 3) If needed, configure I2S or other peripheral clocks
      PeriphClkInitStruct.PeriphClockSelection = RCC_PERIPHCLK_I2S;
      PeriphClkInitStruct.PLLI2S.PLLI2SM       = 8;
      PeriphClkInitStruct.PLLI2S.PLLI2SN       = 197;  //197 for 48.1mhz, 181 for 44.1 Mhz
@@ -119,8 +116,6 @@
          Error_Handler_2();
      }
  
-     // (Optional) route HSE or SYSCLK to MCO pin for debugging
-     // HAL_RCC_MCOConfig(RCC_MCO1, RCC_MCO1SOURCE_HSE, RCC_MCODIV_1);
  
      return SUCCESS;
  }

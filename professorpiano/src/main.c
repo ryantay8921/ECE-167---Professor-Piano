@@ -72,15 +72,32 @@ int main(void)
     // Initialize the LCD with 16 columns, 2 rows, standard addresses:
     DFRobot_RGBLCD_Init(&myLCD, 16, 2, LCD_ADDRESS, RGB_ADDRESS);
     DFRobot_RGBLCD_Clear(&myLCD);
-    DFRobot_RGBLCD_SetCursor(&myLCD, 0, 0);
-    DFRobot_RGBLCD_Print(&myLCD, "PIANO PROFESSOR!");
     DFRobot_RGBLCD_SetColor(&myLCD, BLUE);
+
+    DFRobot_RGBLCD_SetCursor(&myLCD, 0, 0);
+    DFRobot_RGBLCD_Print(&myLCD, "Professor Piano");
+    DFRobot_RGBLCD_SetCursor(&myLCD, 0, 10);
+    DFRobot_RGBLCD_Print(&myLCD, "ECE 167");
+
 
     while (1)
     {
         // printf("ADC: %d\n", ADC_Read_2(ADC_6));
         // printf("A: X: %d, Y: %d, Z: %d; B: X: %d, Y:%d, Z:%d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A),BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A), BNO055_ReadAccelX_2(BNO055_ADDRESS_B), BNO055_ReadAccelY_2(BNO055_ADDRESS_B), BNO055_ReadAccelZ_2(BNO055_ADDRESS_B));
         // printf("A: X: %d, Y: %d, Z: %d; B: X: %d, Y:%d, Z:%d; ADC: %d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A),BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A), BNO055_ReadAccelX_2(BNO055_ADDRESS_B), BNO055_ReadAccelY_2(BNO055_ADDRESS_B), BNO055_ReadAccelZ_2(BNO055_ADDRESS_B), ADC_Read_2(ADC_6));
+        // DFRobot_RGBLCD_SetCursor(&myLCD, 0, 0);
+        // int16_t BNO_A = BNO055_ReadAccelX_2(BNO055_ADDRESS_A);
+        // char textBuf_A[20];
+        // sprintf(textBuf_A, "BNO_A: %d", BNO_A);
+        // DFRobot_RGBLCD_Print(&myLCD, textBuf_A);
+       
+
+        DFRobot_RGBLCD_SetCursor(&myLCD, 0, 10);
+        int16_t BNO_B = BNO055_ReadAccelX_2(BNO055_ADDRESS_B);
+        char textBuf_B[20];
+        sprintf(textBuf_B, "BNO_B: %d", BNO_B);
+
+        // DFRobot_RGBLCD_Print(&myLCD, textBuf_B);
         HAL_Delay(10);
     }
 #endif

@@ -159,11 +159,10 @@ void fillAudioBuffer(int16_t *pBuffer, int numSamples)
     }
 }
 
-void fillAudioBuffer_square(int16_t *pBuffer, int numSamples)
+void fillAudioBuffer_square(int16_t *pBuffer, int numSamples)  //TEST_FUNCTION
 {
     for (int i = 0; i < numSamples; i += 2)
     {
-        // e.g. toggle every 128 samples
         int16_t val = ((i % 256) < 128) ? 30000 : -30000; 
         pBuffer[i]   = val; // L
         pBuffer[i+1] = val; // R
@@ -174,7 +173,7 @@ void fillAudioBuffer_square(int16_t *pBuffer, int numSamples)
 // Called when first half of i2sTxBuffer is done transmitting
 void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s)
 {
-    if (hi2s->Instance == SPI2)  // or whichever SPI is your I2S
+    if (hi2s->Instance == SPI2)
     {
         // Fill the FIRST half
         fillAudioBuffer(&i2sTxBuffer[0], AUDIO_BUFFER_SIZE / 2);
