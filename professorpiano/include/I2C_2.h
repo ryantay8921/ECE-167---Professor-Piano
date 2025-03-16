@@ -5,6 +5,8 @@
  * @date    3 Oct 2023
  */
 
+ //Changed the I2C file to add a I2C scan bus function that acts as a buffer before start of any I2C communication to ensure all address's are set and at least 1 ack signal is intact. This function has helped me with the unable to read Tx issue and an issue encountered with clocking for running the I2S and I2C protocol simulatenously.
+
  #ifndef I2C_H_2
  #define	I2C_H_2
  

@@ -15,6 +15,10 @@
  *          i.e. otherwise we cannot tell which ADC value was read by which
  *          ADC channel (values are mixed up).
  */
+
+ //Changed ADC file to include ADC_CHANNEL_6 which is set at the switch, can cheese the system to get another ADC if we put the switch floating instead of on or off
+
+
 #ifndef ADC_H_2
 #define	ADC_H_2
 

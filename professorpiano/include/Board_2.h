@@ -9,6 +9,9 @@
  *
  * @date    18 Dec 2024
  */
+
+// changed the Board file to intialize the I2S peripheral clock to 48Mhz
+
 #ifndef BOARD_H_2
 #define	BOARD_H_2
 

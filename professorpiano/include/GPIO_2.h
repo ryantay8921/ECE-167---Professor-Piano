@@ -1,6 +1,9 @@
 #ifndef GPIO_2_H
 #define GPIO_2_H
 
+//Created a GPIO library to toggle LEDS, this utalizes the PWM pins because we do not use them.
+
+
 #include "stm32f4xx_hal.h"
 
 #define GPIO_0 PIN_A8  //PWM0

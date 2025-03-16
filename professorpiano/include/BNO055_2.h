@@ -10,6 +10,8 @@
  * @date    11 Apr 2022
  */
 
+//changed BNO055 file to make use of the BNO055's dual address system by making the address an input for the functions
+
  #ifndef BNO055_H_2
  #define BNO055_H_2
  

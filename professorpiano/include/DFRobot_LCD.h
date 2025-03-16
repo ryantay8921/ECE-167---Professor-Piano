@@ -1,3 +1,5 @@
+//Code template given by the DFRobot Github: https://github.com/DFRobot/DFRobot_RGBLCD
+
 #ifndef DFROBOT_RGBLCD_H
 #define DFROBOT_RGBLCD_H
 

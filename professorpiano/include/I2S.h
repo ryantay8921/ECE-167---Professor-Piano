@@ -1,5 +1,5 @@
 /**
- * @file    sine_wave.h
+ * @file    I2S.h
  * 
  * 
  * 
