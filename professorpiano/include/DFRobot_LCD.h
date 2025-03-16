@@ -7,6 +7,7 @@
 #define LCD_ADDRESS     (0x7c>>1)
 #define RGB_ADDRESS     (0x5A>>1)
 
+
 /*  Colors. */
 #define WHITE  0
 #define RED    1
@@ -80,6 +81,8 @@ typedef struct
     uint8_t currline;
     uint8_t numlines;
 } DFRobot_RGBLCD_t;
+
+DFRobot_RGBLCD_t myLCD;
 
 /*!
  * @brief Initialize the DFRobot LCD struct & hardware

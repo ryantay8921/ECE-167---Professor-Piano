@@ -37,48 +37,52 @@ Alternatively, I might just use a function for the song instead of a state machi
 
 // DEFINE TESTS ***********************************************************************************
 // #define EXCLUDE_MAIN
+<<<<<<< HEAD
 // #define PIEZO
 // #define PIEZO_CALIBRATE
+=======
+#define PIEZO
+#define PIEZO_CALIBRATE
+>>>>>>> ba79aa1af27b8403e7c030e0dd2eda2c5755a2f3
 // #define PIEZO_TELEPLOT
-// #define PIEZO_FREEPLAY
+#define PIEZO_FREEPLAY
+// #define SONG_TEST_SONG
 
-// #define STATE_MACHINE
+// #define HARDCODED
+#define SOUND
 
-// #define HAPPY_BIRTHDAY_SONG
-#define SONG_TEST_SONG
+// #define TWINKLETWINKLE_SONG
 
 // DEFINES ****************************************************************************************
 #define PRINT_FLAG 0
 #define SLOW_PRINTING 100
 
-// #define HARDCODED
-#ifdef HARDCODED
-#define Calibrate_B_Thumb_BlackKey 58
-#define Calibrate_B_Thumb_WhiteKey 100
+// #ifdef HARDCODED
+// #define Calibrate_B_Thumb_BlackKey 60
+// #define Calibrate_B_Thumb_WhiteKey 110
 
-#define Calibrate_Thumb_BlackKey 58
-#define Calibrate_Thumb_WhiteKey 100
+// #define Calibrate_Thumb_BlackKey 60
+// #define Calibrate_Thumb_WhiteKey 130
 
-#define Calibrate_Index_BlackKey 65
-#define Calibrate_Index_WhiteKey 150
+// #define Calibrate_Index_BlackKey 80
+// #define Calibrate_Index_WhiteKey 160
 
-#define Calibrate_Middle_BlackKey 72
-#define Calibrate_Middle_WhiteKey 300
+// #define Calibrate_Middle_BlackKey 70
+// #define Calibrate_Middle_WhiteKey 300
 
-#define Calibrate_Ring_BlackKey 70
-#define Calibrate_Ring_WhiteKey 170
+// #define Calibrate_Ring_BlackKey 50
+// #define Calibrate_Ring_WhiteKey 170
 
-#define Calibrate_Pinky_BlackKey 55
-#define Calibrate_Pinky_WhiteKey 100
+// #define Calibrate_Pinky_BlackKey 55
+// #define Calibrate_Pinky_WhiteKey 110
 
-#define Calibrate_A_Pinky_BlackKey 55
-#define Calibrate_A_Pinky_WhiteKey 100
-#endif // HARDCODED
+// #define Calibrate_A_Pinky_BlackKey 55
+// #define Calibrate_A_Pinky_WhiteKey 100
+// #endif // HARDCODED
 
-#define NOISE_THRESHOLD 40
+#define NOISE_THRESHOLD 45
 
 // PINOUTS ****************************************************************************************
-
 #define B_THUMB_PIN ADC_6   // Pin 21 - Piezo Sensor (ADC_6)   PA6
 #define THUMB_PIN   ADC_0   // Pin 36 - Piezo Sensor (ADC_0)   PA0
 #define INDEX_PIN   ADC_1   // Pin 37 - Piezo Sensor (ADC_1)   PA1
@@ -88,16 +92,19 @@ Alternatively, I might just use a function for the song instead of a state machi
 #define A_PINKY_PIN ADC_5   // Pin 41 - Piezo Sensor (ADC_5)   PC3
 // Ground                           Pin 42 - Ground                 GND
 
-// LEDS (on board LEDs for now)
-#define LED_B_THUMB_PIN 0b00000001
-#define LED_THUMB_PIN   0b00000010
-#define LED_INDEX_PIN   0b00000100
-#define LED_MIDDLE_PIN  0b00001000
-#define LED_RING_PIN    0b00010000
-#define LED_PINKY_PIN   0b00100000
-#define LED_A_PINKY_PIN 0b01000000
-#define LED_ALL_PINS    0b11111111
-#define LED_OFF_PINS    0b00000000
+// LED Pins
+#define LED_B_THUMB_PIN GPIO_0
+#define LED_THUMB_PIN   GPIO_1
+#define LED_INDEX_PIN   GPIO_2
+#define LED_MIDDLE_PIN  GPIO_3
+#define LED_RING_PIN    GPIO_4
+#define LED_PINKY_PIN   GPIO_5
+#define LED_A_PINKY_PIN GPIO_6
+
+#define LEDON   HIGH
+#define LEDOFF  LOW
+// #define LED_ALL_PINS    GPIO_
+// #define LED_OFF_PINS    GPIO_
 // GLOBAL VARIABLES *******************************************************************************
 
 // TYPEDEFS ***************************************************************************************
@@ -123,6 +130,7 @@ typedef enum
 
 typedef enum
 {
+    Note_B = 0,
     Note_C = 1,
     Note_Cs = 2,
     Note_D = 3,
@@ -133,13 +141,12 @@ typedef enum
     Note_G = 8,
     Note_Gs = 9,
     Note_A = 10,
-    Note_As = 11,
-    Note_B = 12
+    Note_As = 11
 } Note_t;
 
 // LOOKUP TABLES **********************************************************************************
 extern const Note_t NOTE_MAP[7][2];
-extern const char *HAPPY_BIRTHDAY[];
+extern const char *TWINKLETWINKLE[];
 extern const char *SONG_TEST[];
 extern const char *SONG_TEST2[];
 extern const char *GetNoteString(Note_t note);
@@ -150,7 +157,21 @@ extern const uint8_t LED_PIN[8];
 #define NUM_OCTAVES 8  // From Octave 0 to Octave 7
 #define NUM_NOTES 12   // 12 notes per octave (C, C#, D, D#, E, F, F#, G, G#, A, A#, B)
 extern const float NOTE_FREQUENCIES[NUM_OCTAVES][NUM_NOTES];
+
+// GLOBAL VARIABLES *******************************************************************************
+#define MAX_VOICES 3
+extern int isVoiceActive[MAX_VOICES];
+extern float voiceFrequency[MAX_VOICES];
+extern uint32_t STARTSOUNDTIME[MAX_VOICES]; // Time when the sound started
+extern uint32_t SOUND_DURATION;             // Duration of the sound
+
 // FUNCTION PROTOTYPES ****************************************************************************
+/**
+ * @author Cole Schreiner
+ * @brief Tracks expired sounds and stops them if they have exceeded their duration.
+ */
+void StopTheVoicesInYourHead();
+
 /**
  * @brief Measures key press thresholds for a given finger.
  * @param finger The finger being used.
@@ -158,6 +179,11 @@ extern const float NOTE_FREQUENCIES[NUM_OCTAVES][NUM_NOTES];
  * @param whiteKeyThreshold Pointer to store the white key threshold.
  */
 void MeasureKeyPressThresholds(Finger_t finger, uint16_t *blackKeyThreshold, uint16_t *whiteKeyThreshold);
+
+/**
+ * @brief Turns off all LEDs.
+ */
+void OFF_LEDS(void);
 
 /**
  * @brief Sets the LEDs to indicate the played note.
@@ -187,10 +213,10 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
 int WhiteOrBlackKey(int PiezoPeak, Finger_t finger);
 
 /**
- * @brief Guides the user in playing Happy Birthday by detecting correct notes.
+ * @brief Guides the user in playing Twinkle Twinkle Little Star by detecting correct notes.
  * @return 1 if the song is completed, 0 if still in progress.
  */
-int Happy_Birthday(void);
+int TwinkleTwinkle(void);
 
 
 // ************************************************************************************************
