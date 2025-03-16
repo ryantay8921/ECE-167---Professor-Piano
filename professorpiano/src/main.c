@@ -26,7 +26,7 @@
 // DEFINE TESTS *************************************************************************
 //  #define OCTAVE_TEST
 
-// #define I2S
+// #define I2S_TEST
 
 // // #define EXCLUDE_MAIN
  // #define PIEZO
@@ -65,7 +65,7 @@ int main(void)
     DFRobot_RGBLCD_SetColor(&myLCD, BLUE);
     OFF_LEDS();
 
-#ifdef I2S
+#ifdef I2S_TEST
     startVoice(0, 261.6f, 0.25f);
     startVoice(1, 329.6f, 0.25f);
     startVoice(2, 392.0f, 0.25f);
@@ -91,8 +91,8 @@ int main(void)
 
     while (1)
     {
-        // printf("ADC: %d\n", ADC_Read_2(ADC_6));
-        // printf("A: X: %d, Y: %d, Z: %d; B: X: %d, Y:%d, Z:%d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A),BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A), BNO055_ReadAccelX_2(BNO055_ADDRESS_B), BNO055_ReadAccelY_2(BNO055_ADDRESS_B), BNO055_ReadAccelZ_2(BNO055_ADDRESS_B));
+        // printf("ADC: %d\n", ADC_Read_2(ADC_5));
+        printf("A: X: %d, Y: %d, Z:%d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A),BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A));
         // printf("A: X: %d, Y: %d, Z: %d; B: X: %d, Y:%d, Z:%d; ADC: %d\n", BNO055_ReadAccelX_2(BNO055_ADDRESS_A),BNO055_ReadAccelY_2(BNO055_ADDRESS_A), BNO055_ReadAccelZ_2(BNO055_ADDRESS_A), BNO055_ReadAccelX_2(BNO055_ADDRESS_B), BNO055_ReadAccelY_2(BNO055_ADDRESS_B), BNO055_ReadAccelZ_2(BNO055_ADDRESS_B), ADC_Read_2(ADC_6));
         // DFRobot_RGBLCD_SetCursor(&myLCD, 0, 0);
         // int16_t BNO_A = BNO055_ReadAccelX_2(BNO055_ADDRESS_A);
@@ -101,15 +101,15 @@ int main(void)
         // DFRobot_RGBLCD_Print(&myLCD, textBuf_A);
        
 
-        DFRobot_RGBLCD_SetCursor(&myLCD, 0, 10);
-        int16_t BNO_B = BNO055_ReadAccelX_2(BNO055_ADDRESS_B);
-        char textBuf_B[20];
-        sprintf(textBuf_B, "BNO_B: %d", BNO_B);
+        // DFRobot_RGBLCD_SetCursor(&myLCD, 0, 10);
+        // int16_t BNO_B = BNO055_ReadAccelX_2(BNO055_ADDRESS_A);
+        // char textBuf_B[20];
+        // sprintf(textBuf_B, "BNO_B: %d", BNO_B);
 
         // DFRobot_RGBLCD_Print(&myLCD, textBuf_B);
         HAL_Delay(10);
     }
-#endif
+#endif //I2S_TEST
 
 #ifdef OCTAVE_TEST
     while (TRUE)

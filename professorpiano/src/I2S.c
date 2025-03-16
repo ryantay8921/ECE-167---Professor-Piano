@@ -127,7 +127,7 @@ void fillAudioBuffer(int16_t *pBuffer, int numSamples)
     {
         int32_t mix = 0;
 
-        for (int v = 0; v < NUM_VOICES; v++)
+        for (int v = 0; v < NUM_VOICES; v++)  //Loop through all active voices
         {
             if (voices[v].active)
             {
@@ -136,7 +136,7 @@ void fillAudioBuffer(int16_t *pBuffer, int numSamples)
 
                 // Grab the sample
                 int16_t sample = sineTable[idx];
-                float scaled    = sample * voices[v].amplitude; 
+                float scaled    = sample * voices[v].amplitude;  //scale to avoid clipping when mixing signals
                 mix += (int32_t)scaled;
 
                 // Advance phase

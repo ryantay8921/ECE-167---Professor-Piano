@@ -88,7 +88,7 @@
      RCC_OscInitStruct.PLL.PLLM            = 8;
      RCC_OscInitStruct.PLL.PLLN            = 197;
      RCC_OscInitStruct.PLL.PLLP            = RCC_PLLP_DIV4; // = /4
-     RCC_OscInitStruct.PLL.PLLQ            = 4;             // If needed for USB=48MHz
+     RCC_OscInitStruct.PLL.PLLQ            = 4;
  
      if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK) {
          Error_Handler_2();

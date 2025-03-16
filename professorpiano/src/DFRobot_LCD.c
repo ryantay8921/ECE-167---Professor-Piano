@@ -2,7 +2,6 @@
 #include "stm32f4xx_hal.h"
 #include <string.h>
 
-/*  You may include your own I2C driver header here: */
 #include "I2C_2.h"
 
 /*  A small 2D array of color definitions, as in the original code. */
@@ -23,8 +22,7 @@ static void i2cSendBytes(uint8_t i2cAddr, const uint8_t *buf, size_t len)
     HAL_StatusTypeDef ret = HAL_I2C_Master_Transmit(&hi2c2, (i2cAddr << 1), (uint8_t*)buf, len, 100);
     if(ret != HAL_OK)
     {
-        /*  Handle error as needed.  */
-        // printf("I2C transmit failed: ret=%d\n", ret);
+        //error
     }
 }
 

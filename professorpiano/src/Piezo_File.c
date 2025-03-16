@@ -457,7 +457,7 @@ uint16_t PiezoMovingPeakDetector(uint16_t Piezo_Read, Finger_t finger, uint32_t 
 
                 char textBuf[20];
                 char NOTE = *note;
-                sprintf(textBuf, "Playing note: %c", NOTE);
+                sprintf(textBuf, "Playing note %c", NOTE);
                 DFRobot_RGBLCD_SetCursor(&myLCD, 0, 10);
                 DFRobot_RGBLCD_Print(&myLCD, textBuf);
             }
@@ -690,7 +690,7 @@ int TwinkleTwinkle()
         printf("Play the next note: %s\n", expected_note);
         char textBuf[20];
         char NOTE = *expected_note;
-        sprintf(textBuf, "Playing next note: %c", NOTE);
+        sprintf(textBuf, "Play next note: %c", NOTE);
         DFRobot_RGBLCD_SetCursor(&myLCD, 0, 10);
         DFRobot_RGBLCD_Print(&myLCD, textBuf);
 
