@@ -690,7 +690,7 @@ int TwinkleTwinkle()
         printf("Play the next note: %s\n", expected_note);
         char textBuf[20];
         char NOTE = *expected_note;
-        sprintf(textBuf, "Play next note: %c", NOTE);
+        sprintf(textBuf, "Play note: %c", NOTE);
         DFRobot_RGBLCD_SetCursor(&myLCD, 0, 10);
         DFRobot_RGBLCD_Print(&myLCD, textBuf);
 
