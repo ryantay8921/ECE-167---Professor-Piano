@@ -64,4 +64,5 @@ int updateOctave(int address)
         //     return currentOctave;
         // }
     }
+    return currentOctave;
 }
