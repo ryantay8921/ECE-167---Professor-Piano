@@ -50,7 +50,7 @@ Alternatively, I might just use a function for the song instead of a state machi
 // #define TWINKLETWINKLE_SONG
 
 // DEFINES ****************************************************************************************
-#define PRINT_FLAG 0
+#define PRINT_FLAG 1
 #define SLOW_PRINTING 100
 
 // #ifdef HARDCODED
